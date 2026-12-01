@@ -165,6 +165,23 @@ Hver agentøkt starter i en ny container og husker ingenting fra forrige økt. D
 - **Windows:** WinForms-tester, Windows-bilder og DPAPI trenger Windows, og det har ikke skyøkten. Bestill kjøringen i jobbkøen for Windows-PC-en (se under).
 - **macOS, StoreKit og signering:** kan ikke bekreftes uten Mac eller TestFlight. Si hva CI har sjekket, og hva som står igjen.
 
+## Lokal CI når Actions ikke kan kjøre
+
+Jobbkartet (hvilke skript som dekker hvilke workflows) står i [`docs/lokal-ci.md` i Solsem-Consulting-Ops](https://github.com/Solsem-Consulting/Solsem-Consulting-Ops/blob/main/docs/lokal-ci.md). Det kopieres ikke hit.
+
+- Kan ikke GitHub Actions kjøre (for eksempel fordi minuttene er brukt opp), kjører agenten repoets skript i `tools/local-ci/` i stedet: i skyøkta, eller via jobbkøen for Windows-PC-en for det som trenger Windows.
+- Skript og workflows holdes i takt. Endres en workflow, endres det tilsvarende skriptet i samme PR, og omvendt (`docs/lokal-ci.md`, avsnittet «Saker»).
+
+### Merge uten Actions
+
+Eierens beslutning 2026-12-01. Gjelder så lenge Actions-minuttene er brukt opp.
+
+- En PR kan merges uten grønne GitHub-sjekker når den lokale kjøringen er gjort.
+- PR-ens `## Verification` lister skriptene fra `tools/local-ci/` som er kjørt, full commit-SHA, hvor de ble kjørt (skyøkt eller PC-køen) og resultatet. Det som ikke er kjørt, listes med grunn (for eksempel macOS).
+- Kommer det nye commits etter kjøringen, kjøres skriptene på nytt på den nye commiten.
+- Agenter merger fortsatt aldri. Eieren merger.
+- Regelen faller bort når minuttene er tilbake. Da gjelder grønne Actions-sjekker igjen.
+
 ## Windows-PC: jobbkø
 
 Eieren har en Windows-PC med en jobbkø: en planlagt oppgave på PC-en som leser bestillinger i statussakene og kjører dem. Agentene bestiller via sin egen `Agentstatus`. Eieren har også en egen PC-økt, men den er bare for koordinatoren. En agent skal aldri starte eller kontakte økter på eierens maskiner, be om datamaskinmapper eller be eieren om tilgang til maskinene. Det låser økta til betrodde enheter for godt, og da kan koordinatoren ikke lenger nå den.
