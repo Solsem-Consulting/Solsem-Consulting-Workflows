@@ -34,3 +34,10 @@ jobs:
             bash $_.FullName
             if ($LASTEXITCODE -ne 0) { throw "$($_.Name) failed." }
           }
+
+      - name: Test local CI module and parity
+        shell: pwsh
+        run: |
+          $result = Invoke-Pester -Path tools/local-ci/tests -Output Detailed -PassThru
+          if ($result.FailedCount -gt 0 -or $result.Result -ne 'Passed') { throw "Local CI tests failed." }
+          ./tools/local-ci/Test-LocalCiParity.ps1
