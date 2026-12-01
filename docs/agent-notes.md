@@ -4,7 +4,7 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 ## Environment quirks
 
-- Solsem-Consulting-Ops is private: `raw.githubusercontent.com` returns 404 for its files, and cloud sessions here are scoped to this repository only. Work from the issue text instead.
+- Solsem-Consulting-Ops is private: `raw.githubusercontent.com` returns 404 for its files, and cloud sessions here are scoped to this repository only. Work from the issue text instead; the coordinator can send the needed excerpt (it did for #56).
 - Cloud sessions lack ShellCheck: `apt-get install -y shellcheck` before `tools/local-ci/workflow-validation.ps1`. actionlint, Syft and cosign are downloaded by the scripts.
 - This repository is public, so the Windows PC queue does not run orders from its `Agentstatus`; local CI here runs in the cloud session only.
 
@@ -22,4 +22,4 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 ## Open threads
 
 - Ops `docs/lokal-ci.md` says this repository's branch protection was not checked; it can be corrected in Ops (#54, Notes).
-- #56: script names in `tools/local-ci/` follow the workflow file base names; not checked against the job map in Ops `docs/lokal-ci.md` (private). PC queue allows `pwsh -File tools/*.ps1`; whether that covers `tools/local-ci/*.ps1` is not checked.
+- #56: PC queue allows `pwsh -File tools/*.ps1`; whether that covers `tools/local-ci/*.ps1` is not checked.

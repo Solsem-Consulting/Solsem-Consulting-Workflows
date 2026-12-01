@@ -76,8 +76,8 @@ Describe 'Invoke-LocalCiRun' {
         $seen.Ref | Should -Be 'refs/heads/main'
         $seen.RefType | Should -Be 'branch'
         $seen.Sha | Should -Be (git -C $script:repo rev-parse HEAD)
-        Test-Path -LiteralPath $seen.Temp | Should -BeTrue
         $seen.Location | Should -Be $seen.Workspace
+        Test-Path -LiteralPath $seen.Temp | Should -BeFalse
         $env:GITHUB_REPOSITORY | Should -BeNullOrEmpty
         $env:GITHUB_REF | Should -BeNullOrEmpty
         Get-LocalCiRun | Should -BeNullOrEmpty
@@ -131,7 +131,7 @@ Describe 'Invoke-LocalCiStep' {
                 Invoke-LocalCiStep -Name 'native fails' { pwsh -NoProfile -Command 'exit 3' }
             } } | Should -Throw '*exited with code 3*'
         $log = Get-ChildItem -LiteralPath $env:LOCAL_CI_ROOT -Recurse -Filter 'steps.log' |
-            Where-Object { $_.Directory.Name -like 'failing-*' } | Sort-Object LastWriteTime | Select-Object -Last 1
+            Where-Object { $_.Directory.Name -eq 'failing' }
         Get-Content -LiteralPath $log.FullName -Raw | Should -Match "fail`t[0-9.]+s`tnative fails"
     }
 
@@ -142,6 +142,13 @@ Describe 'Invoke-LocalCiStep' {
             (Get-LocalCiRun).Steps | ForEach-Object { "$($_.Name):$($_.Result):$($_.Note)" }
         }
         $names | Should -Be @('conditional:skipped:condition false', 'publish:skipped:needs -Publish')
+    }
+
+    It 'runs the dry run of a -RequiresPublish step without -Publish' {
+        $shown = Invoke-LocalCiRun -Name 'demo' -RepositoryRoot $script:repo {
+            Invoke-LocalCiStep -Name 'publish' -RequiresPublish -DryRun { Write-Host 'would send x' } { throw 'must not run' } 6>&1 | Out-String
+        }
+        $shown | Should -Match 'would send x'
     }
 
     It 'runs -RequiresPublish steps with -Publish' {
@@ -241,6 +248,7 @@ param([string]$Other, [string]$RepositoryRoot)
 Invoke-LocalCiStep -Name 'First' { }
 Invoke-LocalCiStep -Name 'Third' { }
 '@ | Set-Content -LiteralPath (Join-Path $root 'tools' 'local-ci' 'wf.ps1')
+        'param()' | Set-Content -LiteralPath (Join-Path $root 'tools' 'local-ci' 'orphan.ps1')
 
         $lines = [Collections.Generic.List[string]]::new()
         try { & $script:parity -RepositoryRoot $root 6>&1 | ForEach-Object { $lines.Add([string]$_) } }
@@ -251,6 +259,41 @@ Invoke-LocalCiStep -Name 'Third' { }
         $output | Should -Match "missing step 'Second'"
         $output | Should -Match "step 'Third' is not in"
         $output | Should -Match 'act.ps1'
-        $output | Should -Match 'parity failed with 5 error'
+        $output | Should -Match 'orphan.ps1: no .github/workflows/orphan.yml'
+        $output | Should -Match 'parity failed with 6 error'
+    }
+}
+
+Describe 'Assert-LocalCiWorkflowsPin' {
+    BeforeAll {
+        $script:workflows = New-TestRepository
+        $script:pinned = git -C $script:workflows rev-parse HEAD
+        $script:productYaml = Join-Path $script:repo 'product.yml'
+    }
+    AfterAll {
+        Remove-Item -LiteralPath $script:workflows -Recurse -Force -ErrorAction Ignore
+        Remove-Item Env:SOLSEM_WORKFLOWS_DIR -ErrorAction Ignore
+    }
+
+    It 'returns the checkout when it is at the pinned SHA' {
+        "    uses: Solsem-Consulting/Solsem-Consulting-Workflows/.github/workflows/SC-Build.yml@$($script:pinned) # x" |
+            Set-Content -LiteralPath $script:productYaml
+        $env:SOLSEM_WORKFLOWS_DIR = $script:workflows
+        Assert-LocalCiWorkflowsPin -Yaml $script:productYaml -RepositoryRoot $script:repo | Should -Be ([IO.Path]::GetFullPath($script:workflows))
+    }
+
+    It 'stops when the checkout is at another SHA' {
+        '      - uses: Solsem-Consulting/Solsem-Consulting-Workflows/.github/actions/release-tag-check@0123456789abcdef0123456789abcdef01234567 # x' |
+            Set-Content -LiteralPath $script:productYaml
+        $env:SOLSEM_WORKFLOWS_DIR = $script:workflows
+        { Assert-LocalCiWorkflowsPin -Yaml $script:productYaml -RepositoryRoot $script:repo } | Should -Throw '*pins 0123456789abcdef*'
+    }
+
+    It 'stops when the workflow pins more than one SHA' {
+        @(
+            "uses: Solsem-Consulting/Solsem-Consulting-Workflows/a.yml@$($script:pinned)"
+            'uses: Solsem-Consulting/Solsem-Consulting-Workflows/b.yml@0123456789abcdef0123456789abcdef01234567'
+        ) | Set-Content -LiteralPath $script:productYaml
+        { Assert-LocalCiWorkflowsPin -Yaml $script:productYaml -RepositoryRoot $script:repo } | Should -Throw '*more than one SHA*'
     }
 }

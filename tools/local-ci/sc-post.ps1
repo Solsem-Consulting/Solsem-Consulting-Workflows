@@ -1,6 +1,7 @@
 # Local version of .github/workflows/sc-post.yml. -EvidenceArtifact is a local directory (for example
 # the evidence_artifact path from SC-Provenance.ps1). Creating the GitHub Release changes GitHub and
-# runs only with -Publish, on a tag checkout.
+# runs only with -Publish, on a tag checkout; without it the dry run lists what would be attached.
+# Without -PublicKey, RELEASE_SIGNING_PUBLIC_KEY comes from Get-LocalCiSecret.
 [CmdletBinding()]
 param(
     [bool]$CreateGithubRelease = $true,
@@ -17,6 +18,7 @@ $artifactPath = if ($EvidenceArtifact) { [IO.Path]::GetFullPath($EvidenceArtifac
 
 Invoke-LocalCiRun -Name 'sc-post' -RepositoryRoot $RepositoryRoot -Publish:$Publish {
     $evidenceDir = Join-Path $env:RUNNER_TEMP 'evidence'
+    $publicKeyPem = if ($PublicKey -or -not $EvidenceArtifact) { $PublicKey } else { Get-LocalCiSecret -Name 'RELEASE_SIGNING_PUBLIC_KEY' -Required }
     Invoke-LocalCiStep -Name 'Write release summary' -Yaml $yaml | Out-Null
 
     Invoke-LocalCiStep -Name 'Download release evidence' -If ($EvidenceArtifact -ne '') {
@@ -29,11 +31,15 @@ Invoke-LocalCiRun -Name 'sc-post' -RepositoryRoot $RepositoryRoot -Publish:$Publ
     # repository and commit, and this run's workflow before it is published.
     Invoke-LocalCiStep -Name 'Verify release evidence' -If ($EvidenceArtifact -ne '') {
         & (Join-Path $PSScriptRoot 'actions' 'release-evidence.ps1') -Mode 'verify' -EvidencePath $evidenceDir `
-            -PublicKey $PublicKey -ExpectedWorkflowRef $env:GITHUB_WORKFLOW_REF
+            -PublicKey $publicKeyPem -ExpectedWorkflowRef $env:GITHUB_WORKFLOW_REF
     } | Out-Null
 
     # Local stand-in for softprops/action-gh-release: create the release, or add the files to it.
-    Invoke-LocalCiStep -Name 'Create GitHub Release' -RequiresPublish -If ($CreateGithubRelease -and $env:GITHUB_REF -like 'refs/tags/*') {
+    $dryRun = {
+        Write-Host "GitHub Release $env:GITHUB_REF_NAME in $env:GITHUB_REPOSITORY (generated notes, latest)"
+        if ($EvidenceArtifact) { Get-ChildItem -LiteralPath $evidenceDir -File | ForEach-Object { Write-Host "  attach $($_.Name)" } }
+    }
+    Invoke-LocalCiStep -Name 'Create GitHub Release' -RequiresPublish -DryRun $dryRun -If ($CreateGithubRelease -and $env:GITHUB_REF -like 'refs/tags/*') {
         $tag = $env:GITHUB_REF_NAME
         $files = if ($EvidenceArtifact) { @(Get-ChildItem -LiteralPath $evidenceDir -File | ForEach-Object FullName) } else { @() }
         if ($EvidenceArtifact -and $files.Count -eq 0) { throw "No evidence files found in $evidenceDir." }

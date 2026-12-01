@@ -1,7 +1,7 @@
 #Requires -Version 7.2
 # LocalCi: run GitHub Actions workflows and composite actions locally, step by step.
 # Public API (see tools/local-ci/README.md): Invoke-LocalCiRun, Invoke-LocalCiStep,
-# Get-LocalCiSecret, Invoke-LocalCiBash, Get-LocalCiRun. Keep it this small: product
+# Get-LocalCiSecret, Invoke-LocalCiBash, Get-LocalCiRun, Assert-LocalCiWorkflowsPin. Keep it this small: product
 # repositories pin this module by commit SHA.
 
 Set-StrictMode -Version 3.0
@@ -188,9 +188,14 @@ function Invoke-LocalCiRun {
     $repository = Get-LocalCiRepositoryName -Root $root
     $sha = Invoke-LocalCiGit $root 'rev-parse', 'HEAD'
     $runId = Get-Date -Format 'yyyyMMddHHmmss'
-    $base = if ($env:LOCAL_CI_ROOT) { $env:LOCAL_CI_ROOT } else { Join-Path ([IO.Path]::GetTempPath()) 'local-ci' }
-    $directory = Join-Path $base ($repository -replace '/', '_') "$Name-$runId"
-    New-Item -ItemType Directory -Path (Join-Path $directory 'temp'), (Join-Path $directory 'artifacts') -Force | Out-Null
+    # Output of the latest run: artifacts/local-ci/<name>/ in the repository (keep it in .gitignore).
+    $base = if ($env:LOCAL_CI_ROOT) { $env:LOCAL_CI_ROOT } else { Join-Path $root 'artifacts' 'local-ci' }
+    $directory = Join-Path $base $Name
+    if (Test-Path -LiteralPath $directory) { Remove-Item -LiteralPath $directory -Recurse -Force }
+    New-Item -ItemType Directory -Path (Join-Path $directory 'artifacts') -Force | Out-Null
+    # RUNNER_TEMP is outside the repository and deleted when the run ends, also on failure.
+    $temp = Join-Path ([IO.Path]::GetTempPath()) "local-ci-$([guid]::NewGuid().ToString('N'))"
+    New-Item -ItemType Directory -Path $temp -Force | Out-Null
 
     $script:Run = [pscustomobject]@{
         Name           = $Name
@@ -199,6 +204,7 @@ function Invoke-LocalCiRun {
         Sha            = $sha
         Publish        = [bool]$Publish
         Directory      = $directory
+        Temp           = $temp
         LogPath        = Join-Path $directory 'steps.log'
         SummaryPath    = Join-Path $directory 'summary.md'
         Steps          = [Collections.Generic.List[object]]::new()
@@ -237,7 +243,7 @@ function Invoke-LocalCiRun {
             GITHUB_WORKFLOW_REF     = "$repository/tools/local-ci@$ref"
             RUNNER_OS               = $os
             RUNNER_ARCH             = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToUpperInvariant()
-            RUNNER_TEMP             = Join-Path $directory 'temp'
+            RUNNER_TEMP             = $temp
         }
         foreach ($key in $defaults.Keys) { Set-LocalCiDefaultEnv -Name $key -Value $defaults[$key] }
         Set-LocalCiEnv -Name 'GITHUB_STEP_SUMMARY' -Value $script:Run.SummaryPath
@@ -257,6 +263,7 @@ function Invoke-LocalCiRun {
         Write-Host "[local-ci] log: $($script:Run.LogPath)"
         Write-Host "[local-ci] summary: $($script:Run.SummaryPath)"
         foreach ($key in $script:Run.SavedEnv.Keys) { [Environment]::SetEnvironmentVariable($key, $script:Run.SavedEnv[$key]) }
+        Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction Ignore
         $script:Run = $null
     }
 }
@@ -281,6 +288,8 @@ function Invoke-LocalCiStep {
     Like `if:`. When false the step is logged as skipped.
     .PARAMETER RequiresPublish
     The step has effects outside this machine (GitHub Release, approval). Skipped without -Publish.
+    .PARAMETER DryRun
+    With -RequiresPublish and no -Publish: runs instead of the step, to show what would be sent.
     .PARAMETER Environment
     Step environment variables, like `env:` on a step. Restored after the step.
     #>
@@ -291,6 +300,7 @@ function Invoke-LocalCiStep {
         [Parameter(Mandatory, ParameterSetName = 'Yaml')][string]$Yaml,
         [bool]$If = $true,
         [switch]$RequiresPublish,
+        [scriptblock]$DryRun,
         [hashtable]$Environment = @{},
         [string]$WorkingDirectory
     )
@@ -302,6 +312,10 @@ function Invoke-LocalCiStep {
         return [ordered]@{}
     }
     if ($RequiresPublish -and -not $script:Run.Publish) {
+        if ($DryRun) {
+            Write-Host "[local-ci] >>> $fullName (dry run, would send:)"
+            & $DryRun | Out-Host
+        }
         Write-LocalCiStepLog -Name $fullName -Result 'skipped' -Seconds 0 -Note 'needs -Publish'
         return [ordered]@{}
     }
@@ -423,4 +437,40 @@ function Invoke-LocalCiBash {
     if ($LASTEXITCODE -ne 0) { throw "bash exited with code $LASTEXITCODE." }
 }
 
-Export-ModuleMember -Function Invoke-LocalCiRun, Invoke-LocalCiStep, Get-LocalCiSecret, Invoke-LocalCiBash, Get-LocalCiRun
+function Assert-LocalCiWorkflowsPin {
+    <#
+    .SYNOPSIS
+    For product repositories: finds the Solsem-Consulting-Workflows checkout and stops unless it is
+    at the commit the product workflow pins. Returns the checkout path.
+    .DESCRIPTION
+    The checkout is $env:SOLSEM_WORKFLOWS_DIR, else ../Solsem-Consulting-Workflows next to the product
+    repository. The pin is the SHA in `uses: Solsem-Consulting/Solsem-Consulting-Workflows/...@<sha>`
+    lines of -Yaml; they must all name one SHA.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)][string]$Yaml,
+        [string]$RepositoryRoot = (Get-Location).Path
+    )
+
+    $pins = @(Get-Content -LiteralPath $Yaml -Encoding utf8 | ForEach-Object {
+            if ($_ -match '^\s*(?:-\s*)?uses:\s*Solsem-Consulting/Solsem-Consulting-Workflows/[^@\s]+@(?<sha>[0-9a-fA-F]{40})\b') { $Matches.sha.ToLowerInvariant() }
+        } | Select-Object -Unique)
+    if ($pins.Count -eq 0) { throw "$Yaml does not pin Solsem-Consulting-Workflows by commit SHA." }
+    if ($pins.Count -gt 1) { throw "$Yaml pins Solsem-Consulting-Workflows at more than one SHA: $($pins -join ', ')" }
+
+    $directory = if ($env:SOLSEM_WORKFLOWS_DIR) { $env:SOLSEM_WORKFLOWS_DIR } else {
+        $productRoot = Invoke-LocalCiGit $RepositoryRoot 'rev-parse', '--show-toplevel'
+        if (-not $productRoot) { throw "Not a git repository: $RepositoryRoot" }
+        Join-Path (Split-Path -Parent $productRoot) 'Solsem-Consulting-Workflows'
+    }
+    $head = Invoke-LocalCiGit $directory 'rev-parse', 'HEAD'
+    if (-not $head) { throw "Solsem-Consulting-Workflows not found at $directory; clone it there or set SOLSEM_WORKFLOWS_DIR." }
+    if ($head -ne $pins[0]) {
+        throw "Solsem-Consulting-Workflows at $directory is at $head, but $Yaml pins $($pins[0]). Run: git -C `"$directory`" fetch origin; git -C `"$directory`" checkout $($pins[0])"
+    }
+    return [IO.Path]::GetFullPath($directory)
+}
+
+Export-ModuleMember -Function Invoke-LocalCiRun, Invoke-LocalCiStep, Get-LocalCiSecret, Invoke-LocalCiBash, Get-LocalCiRun, Assert-LocalCiWorkflowsPin

@@ -65,7 +65,10 @@ Invoke-LocalCiRun -Name 'SC-Approval' -RepositoryRoot $RepositoryRoot -Publish:$
     }
     Write-Host "Approval document: $($context['path'])"
 
-    $approval = Invoke-LocalCiStep -Name 'Await manual approval' -RequiresPublish {
+    $approval = Invoke-LocalCiStep -Name 'Await manual approval' -RequiresPublish -DryRun {
+        Write-Host "Approval request: $($context['title'])"
+        Write-Host "Document: $($context['path'])"
+    } {
         if ([Console]::IsInputRedirected -or -not [Environment]::UserInteractive) {
             throw 'Local approval needs the owner at an interactive terminal.'
         }

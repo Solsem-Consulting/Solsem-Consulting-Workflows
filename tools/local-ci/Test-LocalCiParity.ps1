@@ -2,7 +2,8 @@
 # they match: every .github/workflows/<name>.yml has tools/local-ci/<name>.ps1, every
 # .github/actions/<name>/action.yml has tools/local-ci/actions/<name>.ps1, each input is a script
 # parameter (release_tag / release-tag -> -ReleaseTag), and the script runs exactly the YAML's step
-# names through Invoke-LocalCiStep -Name '<step name>'. Product repositories run it with -RepositoryRoot.
+# names through Invoke-LocalCiStep -Name '<step name>'. A script without its workflow or action fails too;
+# helpers go in tools/local-ci/lib/. Product repositories run it with -RepositoryRoot.
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot = (Join-Path $PSScriptRoot '..' '..')
@@ -102,6 +103,11 @@ $actions = @(Get-ChildItem -Path (Join-Path $root '.github' 'actions') -Director
         Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'action.yml') })
 foreach ($action in $actions) {
     Compare-Contract (Join-Path $action.FullName 'action.yml') (Join-Path $localCi 'actions' "$($action.Name).ps1")
+}
+foreach ($script in @(Get-ChildItem -Path $localCi -Filter '*.ps1' -File -ErrorAction Ignore)) {
+    if ($script.Name -ne 'Test-LocalCiParity.ps1' -and $script.BaseName -notin $workflows.BaseName) {
+        $errors.Add("tools/local-ci/$($script.Name): no .github/workflows/$($script.BaseName).yml")
+    }
 }
 foreach ($script in @(Get-ChildItem -Path (Join-Path $localCi 'actions') -Filter '*.ps1' -File -ErrorAction Ignore)) {
     if ($script.BaseName -notin $actions.Name) { $errors.Add("tools/local-ci/actions/$($script.Name): no .github/actions/$($script.BaseName)/action.yml") }
