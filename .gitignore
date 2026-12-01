@@ -4,3 +4,4 @@
 
 /.vs
 /.github/actions/validate-workflows/node_modules/
+/artifacts/
