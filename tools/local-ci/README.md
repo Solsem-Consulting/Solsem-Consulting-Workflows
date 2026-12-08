@@ -1,6 +1,6 @@
 # Local CI
 
-Local versions of every workflow in `.github/workflows` and every composite action in `.github/actions`, for when GitHub Actions cannot run (see "Lokal CI når Actions ikke kan kjøre" in `docs/agent-regler.md`). Product repositories pin this repository by commit SHA and call these scripts, or build their own on `LocalCi.psm1`. Conventions and the job map for all repositories: [`docs/lokal-ci.md` in Solsem-Consulting-Ops](https://github.com/Solsem-Consulting/Solsem-Consulting-Ops/blob/main/docs/lokal-ci.md) (private).
+Local versions of every workflow in `.github/workflows` and every composite action in `.github/actions`, for when GitHub Actions cannot run (see `docs/agent-regler/lokal-ci.md`). Product repositories pin this repository by commit SHA and call these scripts, or build their own on `LocalCi.psm1`. Conventions and the job map for all repositories: [`docs/lokal-ci.md` in Solsem-Consulting-Ops](https://github.com/Solsem-Consulting/Solsem-Consulting-Ops/blob/main/docs/lokal-ci.md) (private).
 
 Needs PowerShell 7.2+ and git. Steps that are bash in the YAML need bash (Git Bash on Windows). Pester 5 runs the tests.
 

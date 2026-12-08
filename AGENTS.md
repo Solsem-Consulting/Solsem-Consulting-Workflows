@@ -1,18 +1,19 @@
 # Agent Instructions — Solsem-Consulting-Workflows
 
 - Priority: system/developer instructions, then explicit user requests, then this file.
-- Use concise Norwegian and caveman-mode for operational status; clear prose for safety and irreversible actions.
-- Keep secrets out of source, logs and chat.
-- Shared rules for every Claude agent in the Solsem Consulting repositories: `docs/agent-regler.md`. Product repositories point to it by URL, so it must never contain secrets, internal addresses or session IDs.
-- Work only in this repository. When another repository needs a change, do not open the issue yourself: post a "Ønsket sak i annet repo" request in `Agentstatus` (format in `docs/agent-regler.md`), and the coordinator opens it.
+- `docs/agent-regler.md` is public and product repositories read it by URL, so it must never contain secrets, internal addresses or session IDs.
 
-## Branches, PRs and subscription
+## Shared agent rules
 
-Standing authorization from the owner. It takes precedence over the general rule above about commits, pushes and PRs.
+Shared rules for every Claude agent: https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/blob/main/docs/agent-regler.md. Read them at start with `curl -fsSL https://raw.githubusercontent.com/Solsem-Consulting/Solsem-Consulting-Workflows/main/docs/agent-regler.md`. Response style: `.claude/output-styles/caveman.md`, not repeated here.
 
-- Never commit directly to the default branch. For every change, first create a new branch from the latest default branch, named after the theme. Reuse an open branch for the same theme instead of starting another.
-- When the work is committed and verified, push the branch and open a PR to the default branch. Never leave work only in a local commit or on the default branch.
-- Right after opening a PR, subscribe to its activity (`subscribe_pr_activity`) without asking, and follow it until it is merged or closed. Never merge, approve, tag or release yourself.
+Standing authorization from the owner, which takes precedence over general rules about commits, pushes and PRs: for every change, branch from the latest default branch, push, open a PR assigned to HarrySolsem and subscribe with `subscribe_pr_activity`, without asking. Never:
+
+- commit to the default branch;
+- merge, approve, tag, release or publish packages;
+- write "ja", set the `agent` label, or write anything else that reads as the owner's approval;
+- change another repository: post a `**Cross-repo issue request (Ønsket sak i annet repo)**` in this repository's `Agentstatus`;
+- put secrets in code, logs, issues, PRs or chat.
 
 ## Repository rules
 
