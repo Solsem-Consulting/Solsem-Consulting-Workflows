@@ -1,10 +1,10 @@
-# Saker i andre repoer
+# Issues in other repositories
 
-Emnefil til [`docs/agent-regler.md`](../agent-regler.md). Kjerneregelen gjelder: hver agent endrer bare sitt eget repo, og oppretter aldri saker i andre repoer selv.
+Topic file for [`docs/agent-regler.md`](../agent-regler.md). The core rule applies: every agent changes only its own repository and never opens issues in other repositories itself.
 
-## Bestilling
+## Request
 
-Trengs en endring i et annet repo, ber agenten koordinatoren om å opprette saken. Bestillingen skrives som en kommentar i agentens egen `Agentstatus` med denne overskriften og disse feltene:
+When another repository needs a change, the agent asks the coordinator to open the issue. The request is a comment in the agent's own `Agentstatus` with this heading and these fields:
 
 ```
 **Cross-repo issue request (Ønsket sak i annet repo)**
@@ -15,8 +15,8 @@ Trengs en endring i et annet repo, ber agenten koordinatoren om å opprette sake
 - Link: <issue or PR in own repo>
 ```
 
-## Hva som skjer etterpå
+## What happens next
 
-- Koordinatoren leser `Agentstatus` i statusrunden, søker etter duplikater og oppretter saken i det andre repoet uten etiketten `agent`. Så svarer den i agentens `Agentstatus` med lenke til den nye saken. Eieren avgjør om saken skal i kø.
-- Venter jobben i eget repo på saken i det andre repoet, skriver agenten det i `Agentstatus` og lar egen PR stå som utkast eller med tydelig merknad.
-- Koordinatoren kan arbeide på tvers av repoer, men bare når eieren ber om det, og bare med felles regler, workflows og saker. Kode i et produktrepo endres av agenten for det repoet.
+- The coordinator reads `Agentstatus` in the status round, searches for duplicates and opens the issue in the other repository without the `agent` label. It then answers in the agent's `Agentstatus` with a link to the new issue. The owner decides whether the issue goes into the queue.
+- If the work in the agent's own repository waits for that issue, the agent says so in `Agentstatus` and leaves its own PR as a draft or with a clear note.
+- The coordinator may work across repositories, but only when the owner asks, and only on shared rules, workflows and issues. Code in a product repository is changed by that repository's agent.

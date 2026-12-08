@@ -1,12 +1,12 @@
-# Windows-PC: jobbkø
+# Windows PC: job queue
 
-Emnefil til [`docs/agent-regler.md`](../agent-regler.md). Kjerneregelen gjelder: en agent starter eller kontakter aldri økter på eierens maskiner, ber aldri om datamaskinmapper og ber aldri eieren om tilgang til maskinene.
+Topic file for [`docs/agent-regler.md`](../agent-regler.md). The core rule applies: an agent never starts or contacts sessions on the owner's machines, never asks for computer folders and never asks the owner for access to the machines.
 
-Eieren har en Windows-PC med en jobbkø: en planlagt oppgave på PC-en som leser bestillinger i statussakene og kjører dem. Agentene bestiller via sin egen `Agentstatus`. Eieren har også en egen PC-økt, men den er bare for koordinatoren. Kontakt med eierens maskiner låser økta til betrodde enheter for godt, og da kan koordinatoren ikke lenger nå den.
+The owner has a Windows PC with a job queue: a scheduled task on the PC that reads requests in the status issues and runs them. Agents order runs through their own `Agentstatus`. The owner also has a PC session, but it is for the coordinator only. Contact with the owner's machines locks the session to trusted devices for good, and the coordinator can then no longer reach it.
 
-## Bestilling
+## Request
 
-Én kommentar i egen `Agentstatus` med denne formen:
+One comment in the agent's own `Agentstatus`, in this form:
 
 ```
 **Needs Windows PC**
@@ -17,12 +17,12 @@ Eieren har en Windows-PC med en jobbkø: en planlagt oppgave på PC-en som leser
 - Report: <what to return, e.g. test counts, exit codes, which pictures>
 ```
 
-- Bruk full commit-SHA (`git rev-parse HEAD`) som `Ref`.
-- Jobbkøen sjekker statussakene jevnlig, kjører bestillingen og svarer i samme sak med en kommentar som starter med `**Windows PC result**` og lenker til bestillingen. Det skjer bare når PC-en er på. Agenten leser svaret.
+- Use the full commit SHA (`git rev-parse HEAD`) as `Ref`.
+- The job queue checks the status issues regularly, runs the request and answers in the same issue with a comment that starts with `**Windows PC result**` and links to the request. This happens only while the PC is on. The agent reads the answer.
 
-## Hva køen kjører
+## What the queue runs
 
-- Tillatte kommandoer: `git clone` (bare inn i køens egen mappe, og bare `https://github.com/Solsem-Consulting/<repo>`), `git fetch`, `git worktree`, `dotnet restore/build/test/publish/run`, `dotnet tool run docfx`, `pwsh -File tools/*.ps1` og skjermbildeverktøyene i repoet. Køen bruker egne kloner i sin egen mappe og kjører alltid i en egen worktree fra `Ref`, aldri i eierens kloner.
-- Aldri i en bestilling: push, commit, tag, release, sletting utenfor worktreen, nettverkskall som laster opp eller sender noe, eller lesing av lisensfiler, `*.local.ps1` eller andre hemmeligheter. Jobbkøen avviser slike bestillinger med en kommentar.
-- Bare bestillinger skrevet av HarrySolsem i private repoer kjøres. Bestillinger i offentlige repoer kjøres ikke.
-- Resultater som krever endring i koden, gjør agenten selv i sin egen gren etterpå.
+- Allowed commands: `git clone` (only into the queue's own folder, and only `https://github.com/Solsem-Consulting/<repo>`), `git fetch`, `git worktree`, `dotnet restore/build/test/publish/run`, `dotnet tool run docfx`, `pwsh -File tools/*.ps1` and the repository's screenshot tools. The queue uses its own clones in its own folder and always runs in a separate worktree from `Ref`, never in the owner's clones.
+- Never in a request: push, commit, tag, release, deletion outside the worktree, network calls that upload or send anything, or reading license files, `*.local.ps1` or other secrets. The job queue rejects such requests with a comment.
+- Only requests written by HarrySolsem in private repositories are run. Requests in public repositories are not run.
+- Results that need code changes are made by the agent itself in its own branch afterwards.

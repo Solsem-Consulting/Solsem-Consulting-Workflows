@@ -1,7 +1,7 @@
-# Grenser i skyøkter
+# Limits in cloud sessions
 
-Emnefil til [`docs/agent-regler.md`](../agent-regler.md).
+Topic file for [`docs/agent-regler.md`](../agent-regler.md).
 
-- **Grener:** en skyøkt kan ikke slette grener på GitHub (HTTP 403). Be eieren slette dem, eller slå på «Automatically delete head branches» i repoet.
-- **Windows:** WinForms-tester, Windows-bilder og DPAPI trenger Windows, og det har ikke skyøkten. Bestill kjøringen i [jobbkøen for Windows-PC-en](windows-pc.md).
-- **macOS, StoreKit og signering:** kan ikke bekreftes uten Mac eller TestFlight. Si hva CI har sjekket, og hva som står igjen.
+- **Branches:** a cloud session cannot delete branches on GitHub (HTTP 403). Ask the owner to delete them, or to turn on "Automatically delete head branches" in the repository.
+- **Windows:** WinForms tests, Windows pictures and DPAPI need Windows, which the cloud session does not have. Order the run in the [Windows PC job queue](windows-pc.md).
+- **macOS, StoreKit and signing:** cannot be confirmed without a Mac or TestFlight. Say what CI checked and what remains.
