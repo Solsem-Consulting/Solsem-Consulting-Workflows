@@ -20,9 +20,9 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 ## Owner decisions
 
 - 2026-12-01: PRs may be merged without green Actions checks after a local `tools/local-ci/` run, while Actions minutes are used up ([#54](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/54)).
+- 2026-12-08: `docs/agent-regler.md` and its topic files are written in English; file paths stay as they are (owner in session, [#59](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/59)).
 
 ## Open threads
 
-- #59 language (Norwegian vs English): owner decision pending; Claude token counts not measured (no tokenizer reachable from the cloud session).
 - Ops `docs/lokal-ci.md` says this repository's branch protection was not checked; it can be corrected in Ops (#54, Notes).
 - #56: PC queue allows `pwsh -File tools/*.ps1`; whether that covers `tools/local-ci/*.ps1` is not checked.
