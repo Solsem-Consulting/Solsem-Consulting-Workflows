@@ -10,7 +10,9 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 ## Gotchas
 
-- `docs/agent-regler.md` is public and read by every product repository by URL: never put secrets, internal addresses or session IDs in it.
+- `docs/agent-regler.md` is public and read by every product repository by URL: never put secrets, internal addresses or session IDs in it. Same for the topic files in `docs/agent-regler/`.
+- Since #59 the core links topic files by path for `curl`; keep the core path and the `status-round.sh` headings (`**Needs Windows PC**`, `**Windows PC result**`, `**Cross-repo issue request**`, `**YYYY-MM-DD – Needs Opus: …**`, `- Needs owner:`) word for word.
+- The shared `AGENTS.md` block lives in the core; this repository's `AGENTS.md` carries it verbatim. Change both together.
 - `tools/local-ci/` scripts run the `run:` blocks straight from the YAML; keep `${{ }}` out of `run:` (use `env:`), or the local step fails. `Test-LocalCiParity.ps1` fails when step names or inputs drift.
 - `tests/LocalCi.Tests.ps1` clears `GITHUB_*`/`RUNNER_*` first; any new test must not depend on them.
 - `main` has `protected: false` and no rulesets (checked 2026-12-01, #54), so no required checks block merging.
@@ -21,5 +23,6 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 ## Open threads
 
+- #59 language (Norwegian vs English): owner decision pending; Claude token counts not measured (no tokenizer reachable from the cloud session).
 - Ops `docs/lokal-ci.md` says this repository's branch protection was not checked; it can be corrected in Ops (#54, Notes).
 - #56: PC queue allows `pwsh -File tools/*.ps1`; whether that covers `tools/local-ci/*.ps1` is not checked.
