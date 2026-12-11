@@ -10,6 +10,8 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 ## Gotchas
 
+- The Windows queue source is Solsem-Consulting/ClaudeQueue (`README.md`, `bin/`), readable only after `add_repo` (read), then `gh api repos/Solsem-Consulting/ClaudeQueue/contents/<path> -H 'Accept: application/vnd.github.raw'`. Its README is Norwegian and wins over `windows-pc.md` on conflict. `queue-identity.json` also holds app and installation IDs: copy only the login into docs.
+
 - `docs/agent-regler.md` is public and read by every product repository by URL: never put secrets, internal addresses or session IDs in it. Same for the topic files in `docs/agent-regler/`.
 - Since #59 the core links topic files by path for `curl`; keep the core path and the `status-round.sh` headings (`**Needs Windows PC**`, `**Windows PC result**`, `**Cross-repo issue request**`, `**YYYY-MM-DD – Needs Opus: …**`, `- Needs owner:`) word for word.
 - The shared `AGENTS.md` block lives in the core; this repository's `AGENTS.md` carries it verbatim. Change both together.
@@ -23,6 +25,8 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 - 2026-12-08: `docs/agent-regler.md` and its topic files are written in English; file paths stay as they are (owner in session, [#59](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/59)).
 
 ## Open threads
+
+- #62: `windows-pc.md` not checked against Ops `docs/agenter.md` («Windows-PC»; private, unreadable here). The exact `Supersedes` line format is not spelled out in ClaudeQueue's README.
 
 - Ops `docs/lokal-ci.md` says this repository's branch protection was not checked; it can be corrected in Ops (#54, Notes).
 - #56: PC queue allows `pwsh -File tools/*.ps1`; whether that covers `tools/local-ci/*.ps1` is not checked.
