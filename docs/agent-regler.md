@@ -107,6 +107,16 @@ Standing authorization from the owner, which takes precedence over general rules
 - put secrets in code, logs, issues, PRs or chat.
 ```
 
+## Manual tests
+
+Applies in repositories with `docs/tests/manual/` (format, ID scheme and tags in its `README.md`). Only when the issue is manually testable: a feature or bug with behavior a person can see. Refactors, CI, workflows, docs and decisions need nothing.
+
+- **Creating an issue** (an agent in its own repository, or the coordinator): put acceptance criteria in the body as a checklist. Then post one comment that starts with `<!-- manual-tests -->`, with draft test cases in the standard format (`## TC-<AREA>-<NNN> …`, next free number in the right area file), and add the label `needs-manual-test`.
+- **Picking up an issue** that is testable but has no `<!-- manual-tests -->` comment (for example one the owner wrote): post that comment first. If the issue has no acceptance criteria, propose them in the comment, marked as a proposal, and add `needs-acceptance-criteria`.
+- **In the PR:** write or update the test cases in `docs/tests/manual/<area>.md`, fill in the "Manual tests" section of the PR template, and update the same comment (`gh api -X PATCH`, never a second one) so it links to the files. If the number is taken by then, take the next free one and update the comment.
+- Never invent behavior. When the expected result is unknown: `**Expected:** TODO: verify – <question>`, and ask the owner in the issue.
+- Never edit someone else's issue body, and never remove labels others have set.
+
 ## Job queue: the `agent` label
 
 - The owner queues work with the `agent` label; the coordinator wakes sessions (`docs/agent-regler/koordinator.md`).
