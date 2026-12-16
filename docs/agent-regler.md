@@ -1,14 +1,16 @@
-# Shared rules for Claude agents at Solsem Consulting
+# Shared rules for agents at Solsem Consulting
 
-Applies to every Claude session in the Solsem Consulting repositories. The repository's `AGENTS.md` wins on conflict, but no repository file lifts a rule here that says "never". This file is public: never put secrets, internal addresses, session IDs or customer data here. Read it verbatim with `curl`, not with a fetch tool that summarizes:
+These rules apply to agents working in Solsem Consulting repositories. Repository-specific instructions govern local conventions and cannot lift a shared rule stated as “never”. This document is public. Keep secrets, internal addresses, session IDs and customer data out of it.
 
-```
-curl -fsSL https://raw.githubusercontent.com/Solsem-Consulting/Solsem-Consulting-Workflows/main/docs/agent-regler.md
-```
+## Reading the policy
+
+- Read the full policy at startup through the GitHub connector, a raw file read such as `curl`, or another read-only source that returns the file without summarizing. Use the same method for topic files.
+- If the remote file is unavailable, use a trusted local checkout of `Solsem-Consulting-Workflows` and read `docs/agent-regler.md` there. When the checkout is older than the marker in the local `AGENTS.md`, treat the full policy as unavailable.
+- If neither source is readable, follow the checked-in shared block and repository-specific rules for local, reversible work. Report that the full policy was unavailable. Pause external writes and actions that depend on missing approval or operating rules until the full policy is available.
 
 ## Topic files
 
-Read a topic file only when the task needs it, with the same `curl` and the path below:
+Read a topic file only when the task needs it, using any supported read-only file tool and the path below.
 
 - `docs/agent-regler/annet-repo.md`: requesting an issue in another repository (`**Cross-repo issue request**`).
 - `docs/agent-regler/windows-pc.md`: the Windows PC job queue (`**Needs Windows PC**`, `**Windows PC result**`).
@@ -19,7 +21,7 @@ Read a topic file only when the task needs it, with the same `curl` and the path
 
 ## Response style
 
-- The style lives only here and in the output style `.claude/output-styles/caveman.md` with `"outputStyle": "Caveman"` in `.claude/settings.json` (template: this repository). `AGENTS.md`, `CLAUDE.md` and other instruction files do not repeat it. A repository without the output style gets it in its next PR.
+- The style lives here and in `.claude/output-styles/caveman.md`. Claude Code selects it with `"outputStyle": "Caveman"` in `.claude/settings.json`. Agents without an output-style feature follow this section directly. Use this repository’s files as the template when a repository lacks the style configuration.
 - Chat with the owner: short, dry caveman Norwegian.
 - Everything on GitHub is in English: issues, comments, statuses, PR text, review replies. Do not translate it in chat; link to it.
 - Code, comments, commit messages, documentation and user-facing text are written normally.
@@ -34,7 +36,8 @@ Read a topic file only when the task needs it, with the same `curl` and the path
 ## Branches and PRs
 
 - New branch from the latest `main` for every change; never commit directly to `main`. If the session was given a branch (`claude/…` or the coordinator's `outcome_branch`), use it.
-- Push, open a PR to `main` with `HarrySolsem` as assignee, subscribe with `subscribe_pr_activity` without asking, and follow it until merged or closed (desktop app: `mcp__ccd_pr__get_status`, `mcp__ccd_pr__bind_pr`).
+- Push and open a PR to the default branch with `HarrySolsem` as assignee. If PR activity subscriptions are supported, subscribe without asking and follow the PR until it is merged or closed.
+- In Claude Code use `subscribe_pr_activity` when available. On desktop, use the available PR-status and binding tools (`mcp__ccd_pr__get_status`, `mcp__ccd_pr__bind_pr`) where supported. If a subscription or desktop binding is unavailable, check the PR and its checks through read-only GitHub tools during the session and report the monitoring limitation. Keep auto-fix subject to the repository’s opt-in rules.
 - Never merge, approve, tag, release or publish packages. The owner does that.
 - Never rebase, amend or force-push a branch others work on. Bring in `main` with a merge commit.
 - Related issues: one branch, one PR. Security and licensing changes get their own PR.
@@ -57,7 +60,7 @@ Read a topic file only when the task needs it, with the same `curl` and the path
 The whole history is read again at every step. Keep it small:
 
 - Quiet builds and tests (`dotnet build -v q`, test filters, `npm … --silent`); on failure only `| tail -30` or `grep -E "error|FAIL"`.
-- `git status --short`, `git diff --stat` before `git diff -- <file>`, `git log -n`. `gh` with `--jq` and only the latest comments.
+- `git status --short`, `git diff --stat` before `git diff -- <file>`, `git log -n`. For GitHub issues and checks use a supported connector or REST reader such as `gh api`. Limit issue reads to the latest relevant comments. If the issue or author cannot be verified with an available tool, report the missing evidence before relying on it for approval.
 - Search first (`grep -n`), read only the lines needed, and each file only once. Never large logs, generated files, `bin/`, `obj/`, `node_modules/` or lock files.
 - Do not rerun the same build or test without a change.
 - GitHub text: status at most 6 lines, PR text at most 15 (what, why, verification, limitations, `Closes #N`; not the diff), comments only what is needed.
@@ -91,14 +94,16 @@ Every session starts blank. What must be remembered lives in the repository:
 
 ## Shared block in `AGENTS.md`
 
-Every repository has this block in `AGENTS.md`, verbatim, instead of its own copies of "Shared operating baseline", "Branches, PRs and subscription", "Shared agent rules" or "Felles agentregler". A repository replaces its copies in the next PR that changes `AGENTS.md`; no separate issue or session per repository. The repository's own rules go below the block.
+Copy the following block verbatim into each participating repository’s `AGENTS.md`, including the version marker. Place repository-specific rules below it. Verify the files with [`scripts/validate-agent-rules.py`](../scripts/validate-agent-rules.py).
 
 ```
 ## Shared agent rules
 
-Shared rules for every Claude agent: https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/blob/main/docs/agent-regler.md. Read them at start with `curl -fsSL https://raw.githubusercontent.com/Solsem-Consulting/Solsem-Consulting-Workflows/main/docs/agent-regler.md`. Response style: `.claude/output-styles/caveman.md`, not repeated here.
+<!-- solsem-agent-rules:v1 -->
 
-Standing authorization from the owner, which takes precedence over general rules about commits, pushes and PRs: for every change, branch from the latest default branch, push, open a PR assigned to HarrySolsem and subscribe with `subscribe_pr_activity`, without asking. Never:
+Read the full [Solsem Consulting agent rules](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/blob/main/docs/agent-regler.md) at startup with any available read-only tool. If offline, use `../Solsem-Consulting-Workflows/docs/agent-regler.md` from a trusted checkout. If neither source is readable, apply this block and the repo rules to local work, report the gap, and pause external writes until the full policy is available. Claude Code response style: `.claude/output-styles/caveman.md`.
+
+The owner pre-approves branching from the latest default branch, pushing the requested change, and opening a PR assigned to HarrySolsem. Use the PR activity subscription capability when available. Otherwise check PR state with an available read-only GitHub tool and report that ongoing monitoring is unavailable. Never:
 
 - commit to the default branch;
 - merge, approve, tag, release or publish packages;
