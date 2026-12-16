@@ -1,6 +1,8 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
+    assignees:
+      - "HarrySolsem"
     directory: "/"
     schedule:
       interval: weekly
@@ -8,6 +10,8 @@ updates:
     labels:
       - area:ci-cd
   - package-ecosystem: npm
+    assignees:
+      - "HarrySolsem"
     directory: "/.github/actions/validate-workflows"
     schedule:
       interval: weekly
