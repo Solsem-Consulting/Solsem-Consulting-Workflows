@@ -5,9 +5,11 @@
 
 ## Shared agent rules
 
-Shared rules for every Claude agent: https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/blob/main/docs/agent-regler.md. Read them at start with `curl -fsSL https://raw.githubusercontent.com/Solsem-Consulting/Solsem-Consulting-Workflows/main/docs/agent-regler.md`. Response style: `.claude/output-styles/caveman.md`, not repeated here.
+<!-- solsem-agent-rules:v1 -->
 
-Standing authorization from the owner, which takes precedence over general rules about commits, pushes and PRs: for every change, branch from the latest default branch, push, open a PR assigned to HarrySolsem and subscribe with `subscribe_pr_activity`, without asking. Never:
+Read the full [Solsem Consulting agent rules](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/blob/main/docs/agent-regler.md) at startup with any available read-only tool. If offline, use `../Solsem-Consulting-Workflows/docs/agent-regler.md` from a trusted checkout. If neither source is readable, apply this block and the repo rules to local work, report the gap, and pause external writes until the full policy is available. Claude Code response style: `.claude/output-styles/caveman.md`.
+
+The owner pre-approves branching from the latest default branch, pushing the requested change, and opening a PR assigned to HarrySolsem. Use the PR activity subscription capability when available. Otherwise check PR state with an available read-only GitHub tool and report that ongoing monitoring is unavailable. Never:
 
 - commit to the default branch;
 - merge, approve, tag, release or publish packages;

@@ -119,3 +119,14 @@ Alle eksterne Actions og reusable workflows skal bruke full commit-SHA med lesba
 Produktrepoene peker på én eksplisitt, gjennomgått commit i dette repoet. Promotering av en ny shared-workflow-versjon gjøres ved å oppdatere alle shared-workflow-referansene i hvert produktrepo til samme nye SHA i en reviewet pull request.
 
 `workflow-validation.yml` kjører Actionlint med ShellCheck, validerer syntaksen i embedded PowerShell og Bash, og kontrollerer caller-inputs og secrets mot `workflow_call`-kontraktene. Referanser til dette repoets workflows som ikke er pinnet til full commit-SHA avvises. Steg med shells uten syntakssjekk (for eksempel `python` og `cmd`) hoppes over. Representative Karemo- og CVSmia-fixtures samt negative regresjons-fixtures ligger sammen med validator-actionen.
+
+## Validate agent rules
+
+Run the validator from a checkout of this repository with Python 3. Pass each participating repository root. Checkouts referenced as siblings belong in the same parent directory by default.
+
+```bash
+python3 scripts/validate-agent-rules.py . ../cvsmia ../KaremoSuite ../SC-SentinelCore
+python3 scripts/test-validate-agent-rules.py
+```
+
+Use `--siblings-dir /path/to/checkouts` when the sibling repositories live elsewhere. The validator works offline. It compares the versioned `AGENTS.md` block with `docs/agent-regler.md`, checks the `CLAUDE.md` import and Caveman configuration, rejects legacy shared-policy headings, and checks literal sibling paths in repository-specific inline code and Markdown links. A missing checkout or a missing path is an error.
