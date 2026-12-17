@@ -11,6 +11,20 @@ trap 'rm -rf "$work"' EXIT
 tools="${RELEASE_EVIDENCE_TOOLS:-$work/tools}"
 failures=0
 
+# GitHub's Windows runners have jq; a Windows PC's Git Bash often does not. Fetch the runner's
+# version (jq 1.7.1, checksum-pinned) for the test only; it writes CRLF like the runner's.
+if ! command -v jq > /dev/null 2>&1 && command -v cygpath > /dev/null 2>&1; then
+  jq_dir="$work/jq-bin"
+  mkdir -p "$jq_dir"
+  if curl --proto '=https' --tlsv1.2 --fail --location --silent --show-error --retry 3 --output "$jq_dir/jq.exe" \
+      https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-windows-amd64.exe \
+    && [ "$(sha256sum "$jq_dir/jq.exe" | awk '{ print $1 }')" = 7451fbbf37feffb9bf262bd97c54f0da558c63f0748e64152dd87b0a07b6d6ab ]; then
+    export PATH="$jq_dir:$PATH"
+    echo "note jq 1.7.1 downloaded for the test (checksum ok)"
+  else
+    echo "FAIL could not download a checksum-verified jq"
+  fi
+fi
 for tool in jq perl sha256sum curl; do
   command -v "$tool" > /dev/null 2>&1 || { echo "FAIL required tool missing: $tool"; exit 1; }
 done
