@@ -17,7 +17,7 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 - The shared `AGENTS.md` block lives in the core; this repository's `AGENTS.md` carries it verbatim. Change both together.
 - `tools/local-ci/` scripts run the `run:` blocks straight from the YAML; keep `${{ }}` out of `run:` (use `env:`), or the local step fails. `Test-LocalCiParity.ps1` fails when step names or inputs drift.
 - `tests/LocalCi.Tests.ps1` clears `GITHUB_*`/`RUNNER_*` first; any new test must not depend on them.
-- `release-evidence` runs in Git Bash on `windows-latest`: no `unzip` or `zip`, and jq ends lines with CRLF. Unpack with `extract_zip` from `platform.sh`; pipe jq into other tools with `jq -j` (#68). Its test fakes both on Linux, and builds its archive with `Compress-Archive` when `zip` is missing.
+- `release-evidence` runs in Git Bash on `windows-latest`: no `unzip` or `zip`, and jq ends lines with CRLF. Unpack with `extract_zip` from `platform.sh`; pipe jq into other tools with `jq -j` (#68). Its test fakes both on Linux, builds its archive with `Compress-Archive` when `zip` is missing, and on Windows downloads checksum-pinned jq 1.7.1 when jq is missing (the queue PC's Git Bash has no jq or zip; runners have jq).
 - Windows queue: order only `pwsh -File tools/release-evidence-test.ps1` (via a served repo's `With:`), not `tools/local-ci/workflow-validation.ps1` (needs npm, actionlint and ShellCheck on Windows). The queue withholds any report matching `(?i)[a-z]:[\\/]+users[\\/]` (ClaudeQueue `Test-QueueReportText`), also when its Haiku reporter writes one itself: the wrapper strips every absolute path, and the order's `Report` must not ask about paths (#68).
 - `main` has `protected: false` and no rulesets (checked 2026-12-01, #54), so no required checks block merging.
 
@@ -28,7 +28,7 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 ## Open threads
 
-- #68: Windows run of `workflow-validation.ps1` on 9face68 failed (exit 1, report withheld, step unknown). The narrow rerun on f2fd52ce (#70) was withheld too (exit 1, 3 s); #71 strips all paths and catches wrapper errors; the first real Windows run is still cvsmia's next `release-publish`.
+- #68: Windows queue PC ran `tools/release-evidence-test.ps1` on 2b5b044e (#72): 22 ok, 0 FAIL (2026-12-17, cvsmia #567). Real `windows-latest` run is still cvsmia's next `release-publish` on the #72 merge pin.
 
 - #62: `windows-pc.md` not checked against Ops `docs/agenter.md` («Windows-PC»; private, unreadable here). The exact `Supersedes` line format is not spelled out in ClaudeQueue's README.
 
