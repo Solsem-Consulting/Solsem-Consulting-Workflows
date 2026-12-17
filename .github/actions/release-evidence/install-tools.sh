@@ -3,6 +3,9 @@
 # current runner: Linux x64, Windows x64 (Git Bash), or macOS (Apple Silicon or Intel).
 set -euo pipefail
 
+# shellcheck source=platform.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/platform.sh"
+
 tools_dir="$1"
 if command -v cygpath > /dev/null 2>&1; then
   tools_dir=$(cygpath -u "$tools_dir")
@@ -49,13 +52,6 @@ case "$(uname -s)-$(uname -m)" in
     ;;
 esac
 
-# macOS has shasum instead of sha256sum; both print "<hash>  <file>".
-if command -v sha256sum > /dev/null 2>&1; then
-  sha256_cmd=(sha256sum)
-else
-  sha256_cmd=(shasum -a 256)
-fi
-
 mkdir -p "$tools_dir"
 download() {
   curl --proto '=https' --tlsv1.2 --fail --location --silent --show-error --retry 3 --output "$1" "$2"
@@ -74,7 +70,11 @@ if [ ! -x "$tools_dir/syft$exe" ]; then
   download "$archive" "https://github.com/anchore/syft/releases/download/v${syft_version}/${syft_archive}"
   check "$archive" "$syft_sha256"
   case "$syft_archive" in
-    *.zip) unzip -q -o "$archive" "syft$exe" -d "$tools_dir" ;;
+    *.zip)
+      extract_zip "$archive" "$tools_dir/syft-unpacked"
+      mv -f "$tools_dir/syft-unpacked/syft$exe" "$tools_dir/syft$exe"
+      rm -rf "$tools_dir/syft-unpacked"
+      ;;
     *) tar -xzf "$archive" -C "$tools_dir" syft ;;
   esac
   rm -f "$archive"

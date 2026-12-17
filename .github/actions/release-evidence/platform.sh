@@ -31,3 +31,29 @@ native_path() {
     printf '%s\n' "$1"
   fi
 }
+
+# Unpacks a whole zip archive into a directory. Git Bash on windows-latest has no unzip,
+# so Windows falls back to its own bsdtar (System32\tar.exe; Git's GNU tar cannot read zip),
+# then to PowerShell's Expand-Archive.
+extract_zip() { # archive, target directory
+  mkdir -p "$2"
+  if command -v unzip > /dev/null 2>&1; then
+    unzip -q -o "$1" -d "$2"
+    return
+  fi
+  if command -v cygpath > /dev/null 2>&1; then
+    local windows_tar
+    windows_tar="$(cygpath -u "$(cygpath -W)")/System32/tar.exe"
+    if [ -x "$windows_tar" ]; then
+      "$windows_tar" -xf "$(native_path "$1")" -C "$(native_path "$2")"
+      return
+    fi
+  fi
+  if command -v pwsh > /dev/null 2>&1; then
+    ZIP_ARCHIVE="$(native_path "$1")" ZIP_TARGET="$(native_path "$2")" pwsh -NoProfile -NonInteractive -Command \
+      '$ErrorActionPreference = "Stop"; Expand-Archive -LiteralPath $env:ZIP_ARCHIVE -DestinationPath $env:ZIP_TARGET -Force'
+    return
+  fi
+  echo "::error::Cannot unpack $(basename "$1"): no unzip, Windows tar.exe, or pwsh found." >&2
+  return 1
+}

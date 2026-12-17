@@ -17,6 +17,7 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 - The shared `AGENTS.md` block lives in the core; this repository's `AGENTS.md` carries it verbatim. Change both together.
 - `tools/local-ci/` scripts run the `run:` blocks straight from the YAML; keep `${{ }}` out of `run:` (use `env:`), or the local step fails. `Test-LocalCiParity.ps1` fails when step names or inputs drift.
 - `tests/LocalCi.Tests.ps1` clears `GITHUB_*`/`RUNNER_*` first; any new test must not depend on them.
+- `release-evidence` runs in Git Bash on `windows-latest`: no `unzip` or `zip`, and jq ends lines with CRLF. Unpack with `extract_zip` from `platform.sh`; pipe jq into other tools with `jq -j` (#68). Its test fakes both on Linux; nothing here runs it on Windows.
 - `main` has `protected: false` and no rulesets (checked 2026-12-01, #54), so no required checks block merging.
 
 ## Owner decisions
@@ -25,6 +26,8 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 - 2026-12-08: `docs/agent-regler.md` and its topic files are written in English; file paths stay as they are (owner in session, [#59](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/59)).
 
 ## Open threads
+
+- #68: the Windows fix is tested on Linux only (no-unzip PATH, CRLF jq shim); the first real Windows run is cvsmia's next `release-publish` on the new pin.
 
 - #62: `windows-pc.md` not checked against Ops `docs/agenter.md` («Windows-PC»; private, unreadable here). The exact `Supersedes` line format is not spelled out in ClaudeQueue's README.
 

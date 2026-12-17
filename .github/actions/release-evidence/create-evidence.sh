@@ -52,8 +52,7 @@ mkdir -p "$work_dir/sbom-source"
 archives=0
 while IFS= read -r -d '' archive; do
   target="$work_dir/sbom-source/$(basename "$archive")"
-  mkdir -p "$target"
-  unzip -q "$archive" -d "$target"
+  extract_zip "$archive" "$target"
   archives=$((archives + 1))
 done < <(find "$release_dir" -maxdepth 1 -type f -name "$sbom_archives" -print0 | sort -z)
 [ "$archives" -gt 0 ] || fail "No release archive matches '$sbom_archives' in $release_dir; the SBOM needs the shipped application files."
@@ -62,7 +61,7 @@ SYFT_CHECK_FOR_APP_UPDATE=false "$syft" scan "dir:$(native_path "$work_dir/sbom-
   --source-version "$version" \
   --output "cyclonedx-json=$(native_path "$evidence_dir/$sbom_name")" \
   --quiet
-components=$(jq '[.components[]? | select(.type == "library")] | length' "$evidence_dir/$sbom_name")
+components=$(jq -j '[.components[]? | select(.type == "library")] | length' "$evidence_dir/$sbom_name")
 echo "SBOM $sbom_name lists $components library component(s) from $archives archive(s)."
 
 # SHA256SUMS covers every published file and the SBOM.
@@ -153,7 +152,7 @@ cosign verify-blob-attestation --key cosign.pub --type slsaprovenance1 \\
 ## 3. Check repository, commit, and signing workflow
 
 \`\`\`sh
-jq -r '.dsseEnvelope.payload' ${bundle_name} | base64 --decode |
+jq -j '.dsseEnvelope.payload' ${bundle_name} | base64 --decode |
   jq '{source: .predicate.buildDefinition.resolvedDependencies[0], workflow: .predicate.runDetails.builder.id}'
 \`\`\`
 

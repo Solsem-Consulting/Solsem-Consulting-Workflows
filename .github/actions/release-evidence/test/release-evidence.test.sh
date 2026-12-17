@@ -90,6 +90,40 @@ cp -r "$work/evidence" "$work/evidence-edited"
 echo "0000000000000000000000000000000000000000000000000000000000000000  extra.bin" >> "$work/evidence-edited/SHA256SUMS"
 expect "rejects an edited SHA256SUMS" 1 verify "$work/evidence-edited" "$public_key" "$GITHUB_SHA" "$wf"
 
+# jq on Windows ends its output lines with CRLF; base64 --decode rejects the CR.
+crlf_bin="$work/crlf-jq"
+mkdir -p "$crlf_bin"
+printf '#!/usr/bin/env bash\nset -o pipefail\n"%s" "$@" | perl -pe '"'"'s/\\n/\\r\\n/'"'"'\n' "$(command -v jq)" > "$crlf_bin/jq"
+chmod +x "$crlf_bin/jq"
+expect "verifies with a jq that writes CRLF" 0 env PATH="$crlf_bin:$PATH" bash -c \
+  "$(declare -f verify); action_dir='$action_dir'; work='$work'; verify '$work/evidence' \"\$1\" '$GITHUB_SHA' '$wf'" _ "$public_key"
+
+# Git Bash on windows-latest has no unzip: the SBOM step must unpack archives without it.
+if command -v pwsh > /dev/null 2>&1; then
+  # PATH without unzip: directories that hold unzip are replaced by links to their other tools.
+  no_unzip="$work/path-without-unzip"
+  mkdir -p "$no_unzip"
+  path_without_unzip=""
+  IFS=: read -r -a path_dirs <<< "$PATH"
+  for dir in "${path_dirs[@]}"; do
+    if [ -e "$dir/unzip" ]; then
+      for tool in "$dir"/*; do
+        name=$(basename "$tool")
+        if [ "$name" != unzip ] && [ -x "$tool" ] && [ ! -e "$no_unzip/$name" ]; then
+          ln -s "$tool" "$no_unzip/$name"
+        fi
+      done
+      dir="$no_unzip"
+    fi
+    case ":$path_without_unzip:" in *":$dir:"*) ;; *) path_without_unzip="${path_without_unzip:+$path_without_unzip:}$dir" ;; esac
+  done
+  expect "creates evidence without unzip" 0 env PATH="$path_without_unzip" bash -c \
+    "$(declare -f create); action_dir='$action_dir'; create '$work/evidence-nounzip' \"\$1\" test-password \"\$2\"" _ "$signing_key" "$public_key"
+  expect "SBOM without unzip lists the NuGet dependency" 0 grep -q 'pkg:nuget/Newtonsoft.Json@13.0.3' "$work/evidence-nounzip/App-1.2.3.cdx.json"
+else
+  echo "skip creates evidence without unzip (no pwsh)"
+fi
+
 expect "refuses to sign without the signing secrets" 1 create "$work/evidence-unset" "" "" "$public_key"
 output_contains "Release signing is not configured" || { echo "FAIL missing-secrets message"; failures=$((failures + 1)); }
 expect "refuses a wrong key password" 1 create "$work/evidence-password" "$signing_key" wrong-password "$public_key"
