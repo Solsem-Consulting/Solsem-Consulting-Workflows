@@ -28,7 +28,7 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 ## Open threads
 
-- #68: queue run on 273de6bf (#71) gave output: PC Git Bash lacks jq, test stopped at the tool check. #72 fetches jq for the test; the unzip/CRLF fix itself is still unconfirmed on Windows.
+- #68: Windows queue PC ran `tools/release-evidence-test.ps1` on 2b5b044e (#72): 22 ok, 0 FAIL (2026-12-17, cvsmia #567). Real `windows-latest` run is still cvsmia's next `release-publish` on the #72 merge pin.
 
 - #62: `windows-pc.md` not checked against Ops `docs/agenter.md` («Windows-PC»; private, unreadable here). The exact `Supersedes` line format is not spelled out in ClaudeQueue's README.
 
