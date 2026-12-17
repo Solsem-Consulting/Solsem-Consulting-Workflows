@@ -188,6 +188,7 @@ Describe 'Get-LocalCiSecret' {
         $global:LocalCiTestStore = @{}
         function global:Get-Secret {
             param([string]$Name, [switch]$AsPlainText)
+            if ($global:LocalCiTestStoreError) { throw $global:LocalCiTestStoreError }
             if (-not $global:LocalCiTestStore.ContainsKey($Name)) { throw "not found: $Name" }
             return $global:LocalCiTestStore[$Name]
         }
@@ -215,6 +216,121 @@ Describe 'Get-LocalCiSecret' {
             Get-LocalCiSecret -Name 'LOCALCI_MISSING' | Should -BeNullOrEmpty
             { Get-LocalCiSecret -Name 'LOCALCI_MISSING' -Required } | Should -Throw "*'widget.LOCALCI_MISSING'*"
         }
+    }
+
+    It 'names the vault error when the store cannot be opened' {
+        $global:LocalCiTestStore = @{}
+        $global:LocalCiTestStoreError = 'Store file integrity check failed.'
+        try {
+            Invoke-LocalCiRun -Name 'demo' -RepositoryRoot $script:repo {
+                { Get-LocalCiSecret -Name 'LOCALCI_MISSING' -Required } | Should -Throw '*Last SecretManagement error: Store file integrity check failed.*'
+            }
+        }
+        finally { Remove-Variable -Name LocalCiTestStoreError -Scope Global -ErrorAction Ignore }
+    }
+}
+
+Describe 'Set-LocalCiSecret.ps1' {
+    BeforeAll {
+        $script:setSecret = Join-Path $PSScriptRoot '..' 'lib' 'Set-LocalCiSecret.ps1'
+        $global:LocalCiTestStore = @{}
+        function global:Set-Secret {
+            param([string]$Name, [object]$Secret, [securestring]$SecureStringSecret, [string]$Vault)
+            $global:LocalCiTestStore[$Name] = if ($SecureStringSecret) { (New-Object PSCredential 'x', $SecureStringSecret).GetNetworkCredential().Password } else { $Secret }
+        }
+        function global:Get-SecretInfo {
+            param([string]$Vault)
+            $global:LocalCiTestStore.Keys | ForEach-Object { [pscustomobject]@{ Name = $_ } }
+        }
+    }
+    AfterAll {
+        Remove-Item Function:\Set-Secret, Function:\Get-SecretInfo -ErrorAction Ignore
+        Remove-Variable -Name LocalCiTestStore -Scope Global -ErrorAction Ignore
+    }
+    BeforeEach { $global:LocalCiTestStore = @{} }
+
+    It 'stores a multi-line file unchanged as <scope>.<name>' {
+        $file = Join-Path $script:repo 'synthetic.key'
+        [IO.File]::WriteAllText($file, "-----BEGIN SYNTHETIC-----`nline`n-----END SYNTHETIC-----`n")
+        & $script:setSecret -Scope shared -Name LOCALCI_TEST -FromFile $file 6>$null
+        $global:LocalCiTestStore['shared.LOCALCI_TEST'] | Should -BeExactly "-----BEGIN SYNTHETIC-----`nline`n-----END SYNTHETIC-----`n"
+    }
+
+    It 'reads a value from a hidden prompt and never prints it' {
+        Mock Read-Host { ConvertTo-SecureString 'synthetic-value' -AsPlainText -Force } -ParameterFilter { $AsSecureString }
+        $output = & $script:setSecret -Scope widget -Name LOCALCI_TEST 6>&1 | Out-String
+        $global:LocalCiTestStore['widget.LOCALCI_TEST'] | Should -BeExactly 'synthetic-value'
+        $output | Should -Not -Match 'synthetic-value'
+        $output | Should -Match 'Stored widget.LOCALCI_TEST'
+    }
+
+    It 'refuses an empty value' {
+        Mock Read-Host { [securestring]::new() } -ParameterFilter { $AsSecureString }
+        { & $script:setSecret -Scope widget -Name LOCALCI_TEST } | Should -Throw '*No value entered*'
+        $global:LocalCiTestStore.Count | Should -Be 0
+    }
+
+    It 'reports which secret each repository would use' {
+        $global:LocalCiTestStore = @{ 'widget.LOCALCI_TEST' = 'a'; 'shared.LOCALCI_TEST' = 'b'; 'shared.LOCALCI_OTHER' = 'c' }
+        $result = & $script:setSecret -Check -Repository widget, gadget -Names LOCALCI_TEST, LOCALCI_OTHER, LOCALCI_MISSING
+        ($result | ForEach-Object { "$($_.Repository) $($_.Name) $($_.Found)" }) | Should -Be @(
+            'widget LOCALCI_TEST widget.LOCALCI_TEST'
+            'widget LOCALCI_OTHER shared.LOCALCI_OTHER'
+            'widget LOCALCI_MISSING missing'
+            'gadget LOCALCI_TEST shared.LOCALCI_TEST'
+            'gadget LOCALCI_OTHER shared.LOCALCI_OTHER'
+            'gadget LOCALCI_MISSING missing'
+        )
+    }
+}
+
+Describe 'release-publish action: Attach evidence to the GitHub Release' {
+    BeforeAll {
+        $script:actionPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..' '..' '..' '.github' 'actions' 'release-publish'))
+        $script:fakeBin = Join-Path $script:repo 'fake-bin'
+        $script:ghLog = Join-Path $script:repo 'gh.log'
+        New-Item -ItemType Directory -Path $script:fakeBin, (Join-Path $script:repo 'evidence'), (Join-Path $script:repo 'release') -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $script:repo 'evidence' 'SHA256SUMS') -Value 'synthetic'
+        # Fake gh: the release does not exist yet; every call is logged.
+        [IO.File]::WriteAllText((Join-Path $script:fakeBin 'gh'), "#!/usr/bin/env bash`necho `"`$*`" >> `"`$GH_LOG`"`n[ `"`$1 `$2`" = 'release view' ] && exit 1`nexit 0`n")
+        if (-not $IsWindows) { chmod +x (Join-Path $script:fakeBin 'gh') }
+
+        function Invoke-AttachStep([string]$Version, [string]$Prerelease) {
+            Remove-Item -LiteralPath $script:ghLog -ErrorAction Ignore
+            $savedPath = $env:PATH
+            $env:PATH = "$($script:fakeBin)$([IO.Path]::PathSeparator)$savedPath"
+            try {
+                Invoke-LocalCiRun -Name 'demo' -RepositoryRoot $script:repo -Publish {
+                    Invoke-LocalCiStep -Name 'Attach evidence to the GitHub Release' -Yaml (Join-Path $script:actionPath 'action.yml') -Environment @{
+                        GITHUB_ACTION_PATH = $script:actionPath
+                        GH_LOG             = $script:ghLog
+                        GH_REPO            = 'acme/widget'
+                        TAG                = "v$Version"
+                        RELEASE_DIR        = Join-Path $script:repo 'release'
+                        EVIDENCE_DIR       = Join-Path $script:repo 'evidence'
+                        RELEASE_ASSETS     = ''
+                        MAKE_LATEST        = 'true'
+                        VERSION            = $Version
+                        PRERELEASE         = $Prerelease
+                    } | Out-Null
+                } 6>$null
+            }
+            finally { $env:PATH = $savedPath }
+            return @(Get-Content -LiteralPath $script:ghLog | Where-Object { $_ -like 'release create*' })
+        }
+    }
+
+    It 'creates a pre-release, not latest, for a SemVer pre-release version' {
+        Invoke-AttachStep -Version '0.0.0-beta.321' -Prerelease 'auto' | Should -Be 'release create v0.0.0-beta.321 --verify-tag --generate-notes --title v0.0.0-beta.321 --prerelease --latest=false'
+    }
+
+    It 'creates a normal release for a plain version, or when prerelease is false' {
+        Invoke-AttachStep -Version '1.2.3+build.7' -Prerelease 'auto' | Should -Be 'release create v1.2.3+build.7 --verify-tag --generate-notes --title v1.2.3+build.7 --latest=true'
+        Invoke-AttachStep -Version '1.2.3-rc.1' -Prerelease 'false' | Should -Be 'release create v1.2.3-rc.1 --verify-tag --generate-notes --title v1.2.3-rc.1 --latest=true'
+    }
+
+    It 'rejects an unknown prerelease value' {
+        { Invoke-AttachStep -Version '1.2.3' -Prerelease 'yes' } | Should -Throw
     }
 }
 

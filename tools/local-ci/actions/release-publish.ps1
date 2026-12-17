@@ -2,6 +2,7 @@
 # Creating and verifying the signed evidence runs always; attaching it to the GitHub Release
 # changes GitHub and runs only with -Publish; without it the dry run lists what would be attached.
 # Signing secrets, and RELEASE_SIGNING_PUBLIC_KEY without -PublicKey, come from Get-LocalCiSecret.
+# -PublicKey also takes the lines `gh variable get RELEASE_SIGNING_PUBLIC_KEY` returns (string[]) and joins them.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$ReleasePath,
@@ -9,9 +10,10 @@ param(
     [Parameter(Mandatory)][string]$Version,
     [Parameter(Mandatory)][string]$Tag,
     [string]$SbomArchives = '*.zip',
-    [string]$PublicKey = '',
+    [string[]]$PublicKey = @(),
     [string]$ReleaseAssets = '',
     [string]$MakeLatest = 'true',
+    [ValidateSet('auto', 'true', 'false')][string]$Prerelease = 'auto',
     [string]$Token = '',
     [string]$RepositoryRoot = (Get-Location).Path,
     [switch]$Publish
@@ -25,7 +27,7 @@ $releaseDir = [IO.Path]::GetFullPath($ReleasePath)
 
 Invoke-LocalCiRun -Name 'release-publish' -RepositoryRoot $RepositoryRoot -Publish:$Publish {
     $evidenceDir = Join-Path $env:RUNNER_TEMP 'release-evidence'
-    $publicKeyPem = if ($PublicKey) { $PublicKey } else { Get-LocalCiSecret -Name 'RELEASE_SIGNING_PUBLIC_KEY' -Required }
+    $publicKeyPem = if ($PublicKey -join '') { $PublicKey -join "`n" } else { Get-LocalCiSecret -Name 'RELEASE_SIGNING_PUBLIC_KEY' -Required }
     $signingKey = Get-LocalCiSecret -Name 'RELEASE_SIGNING_KEY' -Required
     $signingPassword = Get-LocalCiSecret -Name 'RELEASE_SIGNING_PASSWORD' -Required
     Invoke-LocalCiStep -Name 'Install Syft and cosign' -Yaml $yaml -Environment @{ GITHUB_ACTION_PATH = $actionPath } | Out-Null
@@ -44,7 +46,7 @@ Invoke-LocalCiRun -Name 'release-publish' -RepositoryRoot $RepositoryRoot -Publi
     } | Out-Null
 
     $dryRun = {
-        Write-Host "GitHub Release $Tag in $env:GITHUB_REPOSITORY (created if missing, latest: $MakeLatest)"
+        Write-Host "GitHub Release $Tag in $env:GITHUB_REPOSITORY (created if missing, latest: $MakeLatest, prerelease: $Prerelease)"
         Get-ChildItem -LiteralPath $evidenceDir -File | ForEach-Object { Write-Host "  attach $($_.Name)" }
         $ReleaseAssets -split "`r?`n" | Where-Object { $_ } | ForEach-Object { Write-Host "  attach $_" }
     }
@@ -57,5 +59,7 @@ Invoke-LocalCiRun -Name 'release-publish' -RepositoryRoot $RepositoryRoot -Publi
         EVIDENCE_DIR       = $evidenceDir
         RELEASE_ASSETS     = $ReleaseAssets
         MAKE_LATEST        = $MakeLatest
+        VERSION            = $Version
+        PRERELEASE         = $Prerelease
     } | Out-Null
 }

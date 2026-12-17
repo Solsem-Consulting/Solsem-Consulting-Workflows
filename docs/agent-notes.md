@@ -6,6 +6,7 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 - Solsem-Consulting-Ops is private: `raw.githubusercontent.com` returns 404 for its files, and cloud sessions here are scoped to this repository only. Work from the issue text instead; the coordinator can send the needed excerpt (it did for #56).
 - Cloud sessions lack ShellCheck: `apt-get install -y shellcheck` before `tools/local-ci/workflow-validation.ps1`. actionlint, Syft and cosign are downloaded by the scripts.
+- PowerShell Gallery is blocked (403), so `Install-Module` fails. Pester 5 comes from nuget.org: download `https://api.nuget.org/v3-flatcontainer/pester/<v>/pester.<v>.nupkg`, unzip, and put the contents of its `tools/` folder in `~/.local/share/powershell/Modules/Pester/<v>/`. SecretManagement and SecretStore are not on nuget.org; tests stub `Get-Secret`, `Set-Secret` and `Get-SecretInfo`.
 - This repository is public, so the Windows PC queue does not run orders from its `Agentstatus`; local CI here runs in the cloud session only.
 
 ## Gotchas
@@ -16,6 +17,7 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 - Since #59 the core links topic files by path for `curl`; keep the core path and the `status-round.sh` headings (`**Needs Windows PC**`, `**Windows PC result**`, `**Cross-repo issue request**`, `**YYYY-MM-DD – Needs Opus: …**`, `- Needs owner:`) word for word.
 - The shared `AGENTS.md` block lives in the core; this repository's `AGENTS.md` carries it verbatim. Change both together.
 - `tools/local-ci/` scripts run the `run:` blocks straight from the YAML; keep `${{ }}` out of `run:` (use `env:`), or the local step fails. `Test-LocalCiParity.ps1` fails when step names or inputs drift.
+- Pester `Mock` does not reach commands called inside `LocalCi.psm1` (module scope); use the global stub functions in `tests/LocalCi.Tests.ps1` instead. It does reach scripts called with `&` (`lib/Set-LocalCiSecret.ps1`).
 - `tests/LocalCi.Tests.ps1` clears `GITHUB_*`/`RUNNER_*` first; any new test must not depend on them.
 - `release-evidence` runs in Git Bash on `windows-latest`: no `unzip` or `zip`, and jq ends lines with CRLF. Unpack with `extract_zip` from `platform.sh`; pipe jq into other tools with `jq -j` (#68). Its test fakes both on Linux, builds its archive with `Compress-Archive` when `zip` is missing, and on Windows downloads checksum-pinned jq 1.7.1 when jq is missing (the queue PC's Git Bash has no jq or zip; runners have jq).
 - Windows queue: order only `pwsh -File tools/release-evidence-test.ps1` (via a served repo's `With:`), not `tools/local-ci/workflow-validation.ps1` (needs npm, actionlint and ShellCheck on Windows). The queue withholds any report matching `(?i)[a-z]:[\\/]+users[\\/]` (ClaudeQueue `Test-QueueReportText`), also when its Haiku reporter writes one itself: the wrapper strips every absolute path, and the order's `Report` must not ask about paths (#68).
@@ -27,6 +29,8 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 - 2026-12-08: `docs/agent-regler.md` and its topic files are written in English; file paths stay as they are (owner in session, [#59](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/59)).
 
 ## Open threads
+
+- #73: SecretStore runbook (`tools/local-ci/README.md`, Secrets) and `lib/Set-LocalCiSecret.ps1` are tested with stubs only; real SecretStore on the owner's PC, the `localstore` path and `Reset-SecretStore` prompts are not checked. `release-publish` `prerelease` input (default auto) first runs for real in the next cvsmia beta.
 
 - #68: Windows queue PC ran `tools/release-evidence-test.ps1` on 2b5b044e (#72): 22 ok, 0 FAIL (2026-12-17, cvsmia #567). Real `windows-latest` run is still cvsmia's next `release-publish` on the #72 merge pin.
 
