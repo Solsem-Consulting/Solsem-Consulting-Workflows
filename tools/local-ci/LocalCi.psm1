@@ -379,7 +379,8 @@ function Get-LocalCiSecret {
     <repo> is the repository name without owner (for example "cvsmia.NUGET_AUTH_TOKEN"); then
     "shared.<Name>". The value is never written to the console or the step log.
     .PARAMETER Required
-    Throw, with where to set it, when the secret is not found.
+    Throw, with where to set it, when the secret is not found. The message includes the last
+    SecretManagement error (for example a vault that cannot be unlocked), never a value.
     #>
     [CmdletBinding()]
     [OutputType([string])]
@@ -394,6 +395,7 @@ function Get-LocalCiSecret {
     $repository = if ($script:Run) { $script:Run.Repository } elseif ($env:GITHUB_REPOSITORY) { $env:GITHUB_REPOSITORY } else { Get-LocalCiRepositoryName -Root (Get-Location).Path }
     $repositoryName = $repository.Split('/')[-1]
     $candidates = @("$repositoryName.$Name", "shared.$Name")
+    $vaultError = $null
     if (Get-Command -Name 'Get-Secret' -ErrorAction Ignore) {
         foreach ($candidate in $candidates) {
             try {
@@ -401,12 +403,15 @@ function Get-LocalCiSecret {
                 if (-not [string]::IsNullOrEmpty($secret)) { return [string]$secret }
             }
             catch {
-                Write-Verbose "Secret '$candidate' not available: $($_.Exception.Message)"
+                $vaultError = $_.Exception.Message
+                Write-Verbose "Secret '$candidate' not available: $vaultError"
             }
         }
     }
     if ($Required) {
-        throw "Secret $Name not found. Set environment variable $Name, or SecretManagement secret '$($candidates[0])' or '$($candidates[1])'."
+        $message = "Secret $Name not found. Set environment variable $Name, or SecretManagement secret '$($candidates[0])' or '$($candidates[1])'."
+        if ($vaultError) { $message += " Last SecretManagement error: $vaultError See 'Secrets' in tools/local-ci/README.md." }
+        throw $message
     }
     return $null
 }

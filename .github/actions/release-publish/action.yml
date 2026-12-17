@@ -29,9 +29,15 @@ inputs:
     required: false
     default: ""
   make-latest:
-    description: Mark the GitHub Release as latest when it is created
+    description: Mark the GitHub Release as latest when it is created (ignored for a pre-release)
     required: false
     default: "true"
+  prerelease:
+    description: >-
+      Mark the GitHub Release as a pre-release when it is created: "auto" (when the version has a
+      SemVer pre-release suffix, for example 1.2.0-beta.3), "true" or "false"
+    required: false
+    default: "auto"
   token:
     description: Token with contents:write for the GitHub Release
     required: false
@@ -70,13 +76,23 @@ runs:
         EVIDENCE_DIR: ${{ runner.temp }}/release-evidence
         RELEASE_ASSETS: ${{ inputs.release-assets }}
         MAKE_LATEST: ${{ inputs.make-latest }}
+        VERSION: ${{ inputs.version }}
+        PRERELEASE: ${{ inputs.prerelease }}
       run: |
         set -euo pipefail
         . "$GITHUB_ACTION_PATH/../release-evidence/platform.sh"
         EVIDENCE_DIR=$(posix_path "$EVIDENCE_DIR")
         RELEASE_DIR=$(posix_path "$RELEASE_DIR")
+        if [ "$PRERELEASE" = auto ]; then
+          case "${VERSION%%+*}" in *-*) PRERELEASE=true ;; *) PRERELEASE=false ;; esac
+        fi
+        case "$PRERELEASE" in
+          true) release_type=(--prerelease --latest=false) ;;
+          false) release_type=(--latest="$MAKE_LATEST") ;;
+          *) echo "::error::prerelease must be auto, true or false, not: $PRERELEASE"; exit 1 ;;
+        esac
         if ! gh release view "$TAG" > /dev/null 2>&1; then
-          gh release create "$TAG" --verify-tag --generate-notes --title "$TAG" --latest="$MAKE_LATEST"
+          gh release create "$TAG" --verify-tag --generate-notes --title "$TAG" "${release_type[@]}"
         fi
         files=("$EVIDENCE_DIR"/*)
         while IFS= read -r asset; do

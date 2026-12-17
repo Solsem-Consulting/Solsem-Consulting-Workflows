@@ -11,6 +11,7 @@ Needs PowerShell 7.2+ and git. Steps that are bash in the YAML need bash (Git Ba
 | `<workflow>.ps1` | `.github/workflows/<workflow>.yml` (same base name) |
 | `actions/<action>.ps1` | `.github/actions/<action>/action.yml` |
 | `lib/Assert-DotnetSdk.ps1` | `actions/setup-dotnet` (checks the installed SDK, installs nothing) |
+| `lib/Set-LocalCiSecret.ps1` | Nothing: adds a secret to the vault without echoing it, or checks which secrets are there ([Secrets](#secrets)) |
 | `Test-LocalCiParity.ps1` | Checks that the two sides match (below) |
 | `tests/LocalCi.Tests.ps1` | Pester tests for the module and the parity check |
 
@@ -37,6 +38,66 @@ Without `-Publish`, steps that change something outside the machine are skipped 
 3. SecretManagement secret `shared.X`.
 
 Variables (`vars.X`, for example `RELEASE_SIGNING_PUBLIC_KEY`) use the same lookup. A required secret or variable that is missing stops the run before its first step, naming what is missing. SecretManagement with SecretStore is optional; without it only the environment is used. `github.token` is replaced by the `gh` login: `gh` calls use it directly, and `SC-Build`/`SC-Quality` fall back to `gh auth token` when neither NuGet secret is set.
+
+When a required secret is missing and the vault reported an error (for example `Store file integrity check failed`), the run stops with that error in its message. An environment variable wins over the vault: remove ones set by hand (`Remove-Item Env:RELEASE_SIGNING_KEY, Env:RELEASE_SIGNING_PASSWORD -ErrorAction Ignore`) once the vault works, or the vault is never read.
+
+`release-publish.ps1 -PublicKey` takes the lines `gh variable get RELEASE_SIGNING_PUBLIC_KEY` returns and joins them, so `-PublicKey (gh variable get RELEASE_SIGNING_PUBLIC_KEY -R Solsem-Consulting/<repo>)` works.
+
+### Rebuilding the SecretStore vault (owner's PC)
+
+Run these in one `pwsh` window at the root of a `Solsem-Consulting-Workflows` checkout. No step puts a value on a command line, so nothing reaches the PSReadLine history. Never paste values into chat, issues or logs.
+
+**1. Wrong password or broken store?** `Unlock-SecretStore` gives the same `Store file integrity check failed` message for both, so tell them apart like this:
+
+```powershell
+Get-SecretVault                       # the vault name and module (Microsoft.PowerShell.SecretStore)
+$store = Join-Path $env:LOCALAPPDATA 'Microsoft\PowerShell\secretmanagement\localstore'
+Get-ChildItem $store | Select-Object Name, Length, LastWriteTime
+Unlock-SecretStore                    # prompts; type the password from the password manager, once
+```
+
+- Unlock works: it was the password. Nothing to rebuild; go to step 4.
+- Unlock fails with the password you are sure of (from the password manager), or a file in `localstore` is 0 bytes: treat the store as broken and go on. Without a sure password the two cases cannot be told apart, and the fix is the same.
+
+**2. Back up, then reset.** `Reset-SecretStore` deletes every secret in the store. The backup is still encrypted with the old password; keep it on this PC only (not OneDrive, not git), in case the old password turns up later.
+
+```powershell
+$backup = Join-Path $env:USERPROFILE "secretstore-backup-$(Get-Date -Format yyyyMMdd-HHmm)"
+Copy-Item $store $backup -Recurse
+Reset-SecretStore -Authentication Password -Interaction Prompt -PasswordTimeout 900 -Force   # asks for a new password twice; save it in the password manager
+```
+
+If `Get-SecretVault` showed no SecretStore vault, or `Test-SecretVault -Name <vault>` fails after the reset, register it again (`<vault>` is the name `Get-SecretVault` showed, for example `LocalStore`):
+
+```powershell
+Unregister-SecretVault -Name <vault> -ErrorAction Ignore
+Register-SecretVault -Name <vault> -ModuleName Microsoft.PowerShell.SecretStore -DefaultVault
+```
+
+**3. Add the secrets again** with `lib/Set-LocalCiSecret.ps1`. `-FromFile` reads a whole file (for multi-line values); without it the script asks with a hidden prompt. Use `shared` for values every repository uses, `<repo>` (repository name without owner, for example `cvsmia` or `KaremoSuite`) for values only one uses; `<repo>.X` wins over `shared.X`.
+
+```powershell
+$set = './tools/local-ci/lib/Set-LocalCiSecret.ps1'
+& $set -Scope shared -Name RELEASE_SIGNING_KEY -FromFile <path to cosign.key>   # the whole file
+& $set -Scope shared -Name RELEASE_SIGNING_PASSWORD                             # hidden prompt
+& $set -Scope shared -Name RELEASE_SIGNING_PUBLIC_KEY -FromFile <path to cosign.pub>   # optional: or pass -PublicKey
+& $set -Scope shared -Name NUGET_AUTH_TOKEN                                     # or GH_PACKAGES_READ_TOKEN; optional, the gh login is the fallback
+& $set -Scope cvsmia -Name <NAME>                                              # a product's own secret, for example one of its FTP_* names
+```
+
+The names a product needs are the `Get-LocalCiSecret -Name` calls in its `tools/local-ci` scripts and in this directory (`RELEASE_SIGNING_*`, `NUGET_AUTH_TOKEN`, `GH_PACKAGES_READ_TOKEN`); product secrets such as `FTP_*` keep the names the product's scripts read.
+
+**4. Check without printing values.**
+
+```powershell
+& $set -Check -Repository cvsmia, KaremoSuite                                   # Found: <repo>.X, shared.X or missing
+& $set -Check -Repository cvsmia -Names <NAME>, <NAME>                        # a product's own names
+Get-ChildItem Env: | Where-Object Name -match '^(RELEASE_SIGNING_|NUGET_AUTH_TOKEN|GH_PACKAGES_READ_TOKEN|FTP_)' | Select-Object Name   # should be empty
+```
+
+Then run `release-publish.ps1` without `-Publish` from the product repository (a dry run): it reads the key and password from the vault and signs and verifies the evidence locally, which proves the password fits the key, and only lists what it would attach.
+
+**5. Clean up after setting values by hand.** If values were set as environment variables earlier, close that window, remove any user-level copies (`[Environment]::SetEnvironmentVariable('RELEASE_SIGNING_PASSWORD', $null, 'User')`, same for the key), and delete lines with values from the history file `(Get-PSReadLineOption).HistorySavePath`. A password that was in that file may be worth changing.
 
 ## GITHUB_* emulation
 
