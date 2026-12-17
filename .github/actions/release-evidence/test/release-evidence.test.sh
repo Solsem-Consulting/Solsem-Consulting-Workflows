@@ -2,7 +2,10 @@
 # Tests create-evidence.sh and verify-evidence.sh with a throwaway signing key.
 set -uo pipefail
 
-action_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+test_script="${BASH_SOURCE[0]}"
+# A Windows path (C:\…) given to Git Bash: dirname splits on "/" only.
+if command -v cygpath > /dev/null 2>&1; then test_script=$(cygpath -u "$test_script"); fi
+action_dir=$(cd "$(dirname "$test_script")/.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 tools="${RELEASE_EVIDENCE_TOOLS:-$work/tools}"
