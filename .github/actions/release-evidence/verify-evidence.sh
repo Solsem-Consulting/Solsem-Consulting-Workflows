@@ -51,7 +51,8 @@ printf '%s\n' "$PUBLIC_KEY" > "$work_dir/cosign.pub"
   fail "cosign could not verify $(basename "$bundle") for SHA256SUMS with the release signing key: $(grep -v '^WARNING' "$work_dir/cosign.log" | tail -1)"
 
 # The bundle's signature is verified above; its payload is the signed in-toto statement.
-jq -r '.dsseEnvelope.payload' "$bundle" | base64 --decode > "$work_dir/statement.json"
+# jq -j prints no newline: jq on Windows ends lines with CRLF, and base64 rejects the CR.
+jq -j '.dsseEnvelope.payload' "$bundle" | base64 --decode > "$work_dir/statement.json"
 expected_source="git+${server_url}/${EXPECTED_REPOSITORY}"
 jq -e \
   --arg source "$expected_source" \
