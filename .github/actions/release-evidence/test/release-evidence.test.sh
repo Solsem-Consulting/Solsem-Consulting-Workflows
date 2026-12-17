@@ -8,6 +8,9 @@ trap 'rm -rf "$work"' EXIT
 tools="${RELEASE_EVIDENCE_TOOLS:-$work/tools}"
 failures=0
 
+for tool in jq perl sha256sum curl; do
+  command -v "$tool" > /dev/null 2>&1 || { echo "FAIL required tool missing: $tool"; exit 1; }
+done
 bash "$action_dir/install-tools.sh" "$tools" || { echo "tool installation failed"; exit 1; }
 export SYFT="$tools/syft" COSIGN="$tools/cosign"
 
@@ -40,7 +43,16 @@ cat > "$work/app/App.deps.json" <<'EOF'
 }
 EOF
 touch "$work/app/App.dll" "$work/app/Newtonsoft.Json.dll"
-(cd "$work/app" && zip -q -r "$work/release/App-1.2.3.zip" .)
+# Git Bash has no zip: fall back to PowerShell's Compress-Archive (native paths for pwsh).
+if command -v zip > /dev/null 2>&1; then
+  (cd "$work/app" && zip -q -r "$work/release/App-1.2.3.zip" .)
+else
+  native() { if command -v cygpath > /dev/null 2>&1; then cygpath -w "$1"; else printf '%s\n' "$1"; fi; }
+  # shellcheck disable=SC2016 # PowerShell expands $env:… itself.
+  ZIP_SOURCE="$(native "$work/app")" ZIP_ARCHIVE="$(native "$work/release/App-1.2.3.zip")" pwsh -NoProfile -NonInteractive -Command \
+    '$ErrorActionPreference = "Stop"; Compress-Archive -Path (Join-Path $env:ZIP_SOURCE "*") -DestinationPath $env:ZIP_ARCHIVE'
+fi
+[ -s "$work/release/App-1.2.3.zip" ] || { echo "FAIL could not create the test archive (no zip or pwsh)"; exit 1; }
 head -c 4096 /dev/urandom > "$work/release/App-1.2.3.msi"
 echo '{"version":"1.2.3"}' > "$work/release/app-update.json"
 
