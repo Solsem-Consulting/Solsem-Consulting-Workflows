@@ -16,7 +16,7 @@ Read a topic file only when the task needs it, using any supported read-only fil
 - `docs/agent-regler/windows-pc.md`: the Windows PC job queue (`**Needs Windows PC**`, `**Windows PC result**`).
 - `docs/agent-regler/lokal-ci.md`: local CI when Actions cannot run, and merging without Actions.
 - `docs/agent-regler/skyokter.md`: limits in cloud sessions (branches, Windows, macOS).
-- `docs/agent-regler/hjelpebilder.md`: help pictures.
+- `docs/agent-regler/hjelpebilder.md`: help pictures and PR screenshots.
 - `docs/agent-regler/koordinator.md`: how the coordinator wakes sessions and picks the model.
 
 ## Response style
