@@ -4,6 +4,8 @@ Felles GitHub Actions-kontrakter for CVSmia og Karemo.
 
 Felles regler for Claude-agentene i alle Solsem Consulting-repoene ligger i [`docs/agent-regler.md`](docs/agent-regler.md).
 
+Mal og regler for `.github/dependabot.yml` i alle repoene ligger i [`docs/dependabot.md`](docs/dependabot.md).
+
 Lokale versjoner av alle workflows og actions her, med den felles modulen `LocalCi.psm1`, ligger i [`tools/local-ci/`](tools/local-ci/README.md). Endres en workflow eller action, endres skriptet i samme PR; `Test-LocalCiParity.ps1` sjekker det.
 
 ## Minimal release (én jobb)

@@ -112,6 +112,12 @@ The owner pre-approves branching from the latest default branch, pushing the req
 - put secrets in code, logs, issues, PRs or chat.
 ```
 
+## Dependabot
+
+- A repository with packages (`nuget`, `npm`, `docker`) or GitHub Actions has `.github/dependabot.yml`, copied from [`docs/dependabot.md`](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/blob/main/docs/dependabot.md). Read the template and its exceptions there.
+- A new ecosystem is added to the file in the same PR as the first package of that kind.
+- Dependabot pull requests are never merged automatically. Every `ignore` rule has a reason and an issue link.
+
 ## Manual tests
 
 Applies in repositories with `docs/tests/manual/` (format, ID scheme and tags in its `README.md`). Only when the issue is manually testable: a feature or bug with behavior a person can see. Refactors, CI, workflows, docs and decisions need nothing.
