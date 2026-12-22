@@ -4,9 +4,9 @@ Topic file for [`docs/agent-regler.md`](../agent-regler.md). Describes what the 
 
 ## Job queue
 
-- The owner queues work by opening an issue with the `agent` label in the repository.
+- The owner queues and approves work by setting the `agent` label on an issue in the repository. A "ja" comment is not needed.
 - When the owner asks the coordinator for status, the coordinator starts an agent session for the repository when it finds at least one of these:
-  - an `agent` issue, approved by the owner, that does not already have an open PR
+  - an `agent` issue, with the label set by the owner, that does not already have an open PR
   - an agent PR with red CI, a merge conflict or an unanswered review comment from a human
 - At most four agents are woken per round. The rest wait for the next round.
 - The daily status routine (claude.ai Routines) only writes a summary. It wakes no agents.

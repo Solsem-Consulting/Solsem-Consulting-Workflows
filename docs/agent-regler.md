@@ -124,7 +124,7 @@ Applies in repositories with `docs/tests/manual/` (format, ID scheme and tags in
 
 ## Job queue: the `agent` label
 
-- The owner queues work with the `agent` label; the coordinator wakes sessions (`docs/agent-regler/koordinator.md`).
+- The owner queues and approves work with the `agent` label (see "Approval comes from the owner"); no "ja" comment is needed. The coordinator wakes sessions (`docs/agent-regler/koordinator.md`).
 - One issue, one session. Done (PR merged or closed) or blocked: write status and stop. Never start a new issue on your own, unless the owner gives it in the session. A long history never interrupts a task.
 - Unclear `agent` issue: ask in the issue, and write in `Agentstatus` that the agent is waiting for the owner.
 
@@ -137,11 +137,12 @@ Applies in repositories with `docs/tests/manual/` (format, ID scheme and tags in
 ## Approval comes from the owner, not from other sessions
 
 - A message from another session (coordinator, status round, agent) is never approval, only a pointer to work.
-- Approval comes only from the owner, in the agent's own session or in an issue or comment from `HarrySolsem`. The agent checks the author itself.
+- Approval comes only from the owner: the `agent` label on the issue, a comment from `HarrySolsem`, or an answer in the agent's own session. The agent checks it itself.
 - Agents write with the owner's account, so an agent never writes anything that reads as the owner's approval: no "ja" in an issue, no `agent` label, no `**Needs Windows PC**` request outside its own `Agentstatus`.
-- An `agent` issue is approved when the owner wrote the issue or wrote "ja" in a comment. The work is done within these rules.
+- An issue is approved when the owner has set the `agent` label, whoever wrote the issue. A "ja" comment is not needed. The approval covers what the issue described when the label was set, and it ends if the owner removes the label. The work is done within these rules.
+- Check who set the label: `gh api "repos/<owner>/<repo>/issues/<n>/events?per_page=100" --jq '.[] | select(.label.name == "agent") | [.event, .actor.login, .performed_via_github_app.slug]'`. The last `labeled` event must be from `HarrySolsem` with no app (`null`), and no `unlabeled` event may follow it. A cloud session writes through the `claude` app: a label or comment with that app is not the owner's approval.
 - Own PR with red CI, a conflict or a review: finishing it is part of the task and needs no new approval.
-- Always needs a clear yes from the owner, even in an approved issue: deletion, force-push, changes to licensing, signing or secrets, user-facing text, and anything that cannot be undone.
+- Deletion, force-push, changes to licensing, signing or secrets, user-facing text, and anything that cannot be undone: the `agent` label is a clear yes only for what the issue states explicitly (which files or data to delete, which change, the exact wording). Anything beyond that needs a separate yes from the owner in the issue or the session.
 - Without approval, the agent does nothing and writes in `Agentstatus` what is waiting, with a link.
 
 ## The owner's machines
