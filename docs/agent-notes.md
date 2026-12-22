@@ -32,6 +32,8 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 ## Open threads
 
+- #78: `docs/dependabot.md` is the shared template. Sibling repos add their own `dependabot.yml` in their own issues; the table of existing files (read 2026-12-22 via `gh api .../contents/.github/dependabot.yml` after `add_repo` read) goes stale as they land. The template's YAML and `directories:` note are not run against Dependabot; the check is Insights > Dependency graph > Dependabot after a repo merges its file.
+
 - #73: SecretStore runbook (`tools/local-ci/README.md`, Secrets) and `lib/Set-LocalCiSecret.ps1` are tested with stubs only; real SecretStore on the owner's PC, the `localstore` path and `Reset-SecretStore` prompts are not checked. `release-publish` `prerelease` input (default auto) first runs for real in the next cvsmia beta.
 
 - #68: Windows queue PC ran `tools/release-evidence-test.ps1` on 2b5b044e (#72): 22 ok, 0 FAIL (2026-12-17, cvsmia #567). Real `windows-latest` run is still cvsmia's next `release-publish` on the #72 merge pin.
