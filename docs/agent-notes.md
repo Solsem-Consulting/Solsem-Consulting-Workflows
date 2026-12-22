@@ -28,6 +28,7 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 - 2026-12-01: PRs may be merged without green Actions checks after a local `tools/local-ci/` run, while Actions minutes are used up ([#54](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/54)).
 - 2026-12-08: `docs/agent-regler.md` and its topic files are written in English; file paths stay as they are (owner in session, [#59](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/59)).
 - 2026-12-18: PR screenshots are committed in the PR branch, never on a separate branch ([#75](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/75)); rule lives in `docs/agent-regler/hjelpebilder.md`.
+- 2026-12-22: the `agent` label set by the owner is approval by itself; no "ja" comment is needed (owner in coordinator session). Rule and check: `docs/agent-regler.md`, "Approval comes from the owner".
 
 ## Open threads
 
