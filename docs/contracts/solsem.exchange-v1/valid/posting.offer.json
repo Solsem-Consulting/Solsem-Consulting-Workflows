@@ -1,0 +1,16 @@
+{
+  "schema": "solsem.exchange/v1",
+  "id": "1c7a4d2f-9b53-4e8f-a6b0-2d4f8a0e3b02",
+  "correlationId": "7d0c9a52-3f1e-4b8a-9c61-2a5e8f0b4d17",
+  "type": "posting.offer",
+  "from": "karemo",
+  "createdAt": "2026-12-23T09:16:30+01:00",
+  "payload": {
+    "karemoPostingId": "42",
+    "title": "Senior .NET Developer",
+    "company": "Example AS",
+    "url": "https://example.com/jobs/42",
+    "language": null,
+    "text": "Senior .NET Developer\nExample AS\nOslo\nPermanent\nHybrid\nDeadline: 2027-01-15\nhttps://example.com/jobs/42"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "solsem.exchange/v1",
+  "id": "4fa07a5c-2e86-4b12-99e3-5a7c1d3b6e05",
+  "correlationId": "7d0c9a52-3f1e-4b8a-9c61-2a5e8f0b4d17",
+  "type": "workflow.cancelled",
+  "from": "cvsmia",
+  "createdAt": "2026-12-23T09:21:00+01:00",
+  "payload": {}
+}

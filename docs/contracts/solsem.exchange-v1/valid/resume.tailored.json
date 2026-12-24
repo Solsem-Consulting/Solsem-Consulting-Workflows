@@ -1,0 +1,30 @@
+{
+  "schema": "solsem.exchange/v1",
+  "id": "2d8b5e3a-0c64-4f90-b7c1-3e5a9b1f4c03",
+  "correlationId": "7d0c9a52-3f1e-4b8a-9c61-2a5e8f0b4d17",
+  "type": "resume.tailored",
+  "from": "cvsmia",
+  "createdAt": "2026-12-23T09:42:10+01:00",
+  "payload": {
+    "karemoPostingId": "42",
+    "resume": {
+      "basics": {
+        "name": "Kari Nordmann",
+        "label": "Senior .NET Developer",
+        "email": "kari@example.com",
+        "summary": "Developer with ten years of C# and .NET."
+      },
+      "work": [
+        {
+          "name": "Sample Company AS",
+          "position": "Developer",
+          "startDate": "2019-01-01",
+          "highlights": [ "Moved a desktop app to .NET 10." ]
+        }
+      ],
+      "skills": [
+        { "name": "C#", "level": "Expert" }
+      ]
+    }
+  }
+}

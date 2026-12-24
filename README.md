@@ -6,6 +6,8 @@ Felles regler for Claude-agentene i alle Solsem Consulting-repoene ligger i [`do
 
 Mal og regler for `.github/dependabot.yml` i alle repoene ligger i [`docs/dependabot.md`](docs/dependabot.md).
 
+Utvekslingskontrakten `solsem.exchange/v1` mellom CVSmia og Karemo, med eksempelmeldinger, ligger i [`docs/contracts/solsem-exchange-v1.md`](docs/contracts/solsem-exchange-v1.md).
+
 Lokale versjoner av alle workflows og actions her, med den felles modulen `LocalCi.psm1`, ligger i [`tools/local-ci/`](tools/local-ci/README.md). Endres en workflow eller action, endres skriptet i samme PR; `Test-LocalCiParity.ps1` sjekker det.
 
 ## Minimal release (én jobb)
