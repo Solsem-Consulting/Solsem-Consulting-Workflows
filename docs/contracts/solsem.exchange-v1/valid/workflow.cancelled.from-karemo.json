@@ -1,0 +1,9 @@
+{
+  "schema": "solsem.exchange/v1",
+  "id": "3e9c6f4b-1d75-4a01-88d2-4f6b0c2a5d04",
+  "correlationId": "7d0c9a52-3f1e-4b8a-9c61-2a5e8f0b4d17",
+  "type": "workflow.cancelled",
+  "from": "karemo",
+  "createdAt": "2026-12-23T09:20:00+01:00",
+  "payload": {}
+}

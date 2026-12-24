@@ -32,6 +32,8 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 ## Open threads
 
+- #81: `docs/contracts/solsem-exchange-v1.md` and samples are copied from private cvsmia at `c549fcc6` (only the introduction differs: private source paths and issue numbers removed, since this repo is public). Until cvsmia links here, its copy may change first; recopy, and re-read every file for private data before pushing. Links from cvsmia and KaremoSuite were requested via cross-repo request in #35.
+
 - #78: `docs/dependabot.md` is the shared template. Sibling repos add their own `dependabot.yml` in their own issues; the table of existing files (read 2026-12-22 via `gh api .../contents/.github/dependabot.yml` after `add_repo` read) goes stale as they land. The template's YAML and `directories:` note are not run against Dependabot; the check is Insights > Dependency graph > Dependabot after a repo merges its file.
 
 - #73: SecretStore runbook (`tools/local-ci/README.md`, Secrets) and `lib/Set-LocalCiSecret.ps1` are tested with stubs only; real SecretStore on the owner's PC, the `localstore` path and `Reset-SecretStore` prompts are not checked. `release-publish` `prerelease` input (default auto) first runs for real in the next cvsmia beta.

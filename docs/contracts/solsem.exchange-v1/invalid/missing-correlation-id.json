@@ -1,0 +1,8 @@
+{
+  "schema": "solsem.exchange/v1",
+  "id": "8de4be90-62ca-4f56-9d27-9eb05b7fac09",
+  "type": "posting.request",
+  "from": "cvsmia",
+  "createdAt": "2026-12-23T09:15:00+01:00",
+  "payload": {}
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "solsem.exchange/v2",
+  "id": "5ab18b6d-3f97-4c23-8af4-6b8d2e4c7f06",
+  "correlationId": "7d0c9a52-3f1e-4b8a-9c61-2a5e8f0b4d17",
+  "type": "posting.offer",
+  "from": "karemo",
+  "createdAt": "2026-12-23T09:16:30+01:00",
+  "payload": {}
+}
