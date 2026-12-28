@@ -21,6 +21,8 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 - `tests/LocalCi.Tests.ps1` clears `GITHUB_*`/`RUNNER_*` first; any new test must not depend on them.
 - `release-evidence` runs in Git Bash on `windows-latest`: no `unzip` or `zip`, and jq ends lines with CRLF. Unpack with `extract_zip` from `platform.sh`; pipe jq into other tools with `jq -j` (#68). Its test fakes both on Linux, builds its archive with `Compress-Archive` when `zip` is missing, and on Windows downloads checksum-pinned jq 1.7.1 when jq is missing (the queue PC's Git Bash has no jq or zip; runners have jq).
 - Windows queue: order only `pwsh -File tools/release-evidence-test.ps1` (via a served repo's `With:`), not `tools/local-ci/workflow-validation.ps1` (needs npm, actionlint and ShellCheck on Windows). The queue withholds any report matching `(?i)[a-z]:[\\/]+users[\\/]` (ClaudeQueue `Test-QueueReportText`), also when its Haiku reporter writes one itself: the wrapper strips every absolute path, and the order's `Report` must not ask about paths (#68).
+- Dependabot errors are not readable by API: `actions/runs?event=dynamic` lists the update runs, but the check-run annotation only says "Dependabot encountered an error" and points at the Dependabot tab (owner only). No dynamic runs show after 2026-10-30, yet Dependabot opened PR #83 on 2026-12-25, so a missing run does not mean Dependabot stopped (#84).
+- This clone is shallow: `git log -- <path>` misses older history; use `gh api "repos/.../commits?path=<path>"`.
 - `main` has `protected: false` and no rulesets (checked 2026-12-01, #54), so no required checks block merging.
 
 ## Owner decisions
@@ -34,7 +36,10 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 - #81: `docs/contracts/solsem-exchange-v1.md` and samples are copied from private cvsmia at `c549fcc6` (only the introduction differs: private source paths and issue numbers removed, since this repo is public). Until cvsmia links here, its copy may change first; recopy, and re-read every file for private data before pushing. Links from cvsmia and KaremoSuite were requested via cross-repo request in #35.
 
-- #78: `docs/dependabot.md` is the shared template. Sibling repos add their own `dependabot.yml` in their own issues; the table of existing files (read 2026-12-22 via `gh api .../contents/.github/dependabot.yml` after `add_repo` read) goes stale as they land. The template's YAML and `directories:` note are not run against Dependabot; the check is Insights > Dependency graph > Dependabot after a repo merges its file.
+- #84: npm Dependabot job for `.github/actions/validate-workflows` failed on every visible run (2026-09-25 to 2026-10-30); cause not found in the repo (`package.json`, lockfile v3 and `npm install yaml@2.9.1 --package-lock-only` all fine locally). Error text (job 1801008291, 2026-12-28): "Dependabot can't update vulnerable dependencies without a lockfile", although the lockfile is on `main` and `npm audit` finds nothing. Waiting for the full job log from the owner.
+- The Dependabot CLI cannot run in cloud sessions: its image check needs `tuf-repo-cdn.sigstore.dev`, which the proxy blocks (#84).
+
+- #78: `docs/dependabot.md` is the shared template. Sibling repos add their own `dependabot.yml` in their own issues; the table of existing files (read 2026-12-28 via `gh api .../contents/.github/dependabot.yml` after `add_repo` read) goes stale as they land. The template's YAML and `directories:` note are not run against Dependabot; the check is Insights > Dependency graph > Dependabot after a repo merges its file.
 
 - #73: SecretStore runbook (`tools/local-ci/README.md`, Secrets) and `lib/Set-LocalCiSecret.ps1` are tested with stubs only; real SecretStore on the owner's PC, the `localstore` path and `Reset-SecretStore` prompts are not checked. `release-publish` `prerelease` input (default auto) first runs for real in the next cvsmia beta.
 
