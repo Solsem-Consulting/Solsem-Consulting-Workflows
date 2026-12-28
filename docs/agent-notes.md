@@ -36,7 +36,8 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 - #81: `docs/contracts/solsem-exchange-v1.md` and samples are copied from private cvsmia at `c549fcc6` (only the introduction differs: private source paths and issue numbers removed, since this repo is public). Until cvsmia links here, its copy may change first; recopy, and re-read every file for private data before pushing. Links from cvsmia and KaremoSuite were requested via cross-repo request in #35.
 
-- #84: npm Dependabot job for `.github/actions/validate-workflows` failed on every visible run (2026-09-25 to 2026-10-30); cause not found in the repo (`package.json`, lockfile v3 and `npm install yaml@2.9.1 --package-lock-only` all fine locally). Waiting for the owner to paste the error text from the Dependabot tab.
+- #84: npm Dependabot job for `.github/actions/validate-workflows` failed on every visible run (2026-09-25 to 2026-10-30); cause not found in the repo (`package.json`, lockfile v3 and `npm install yaml@2.9.1 --package-lock-only` all fine locally). Error text (job 1801008291, 2026-12-28): "Dependabot can't update vulnerable dependencies without a lockfile", although the lockfile is on `main` and `npm audit` finds nothing. Waiting for the full job log from the owner.
+- The Dependabot CLI cannot run in cloud sessions: its image check needs `tuf-repo-cdn.sigstore.dev`, which the proxy blocks (#84).
 
 - #78: `docs/dependabot.md` is the shared template. Sibling repos add their own `dependabot.yml` in their own issues; the table of existing files (read 2026-12-28 via `gh api .../contents/.github/dependabot.yml` after `add_repo` read) goes stale as they land. The template's YAML and `directories:` note are not run against Dependabot; the check is Insights > Dependency graph > Dependabot after a repo merges its file.
 
