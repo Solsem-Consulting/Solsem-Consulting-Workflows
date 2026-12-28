@@ -84,6 +84,7 @@ Notes:
 - `github-actions` with `directory: /` reads the workflows in `.github/workflows` only. It does not cover composite actions in `.github/actions/*`. When a composite action has `uses:` steps, add its folder, for example `directories: ["/", "/.github/actions/setup-dotnet"]` (KaremoSuite).
 - `nuget` must point at the folders that hold the projects (`*.csproj`, `Directory.Packages.props`). When the projects sit in subfolders, list them, for example `directories: ["/", "/src/Karemo/*"]` (KaremoSuite: the root holds `dotnet-tools.json`, the projects are under `src/Karemo`).
 - `docker` reads Dockerfiles only. Images in Compose files (`compose.yaml`, `docker-compose.yml`) need their own entry with `package-ecosystem: docker-compose`, set up like the `docker` entry.
+- Keep `npm` manifests outside `.github/`. In this repository Dependabot updated `package.json` and `package-lock.json` under `.github/actions/validate-workflows`, but opening the pull request failed with `dependency_file_not_supported` (HTTP 400, "The request contains invalid or unauthorized changes"); the package moved to `tools/workflow-validator` (issue #84). The composite action keeps only its `action.yml` there.
 - Packages from a private feed, such as GitHub Packages, need a `registries:` entry with a token stored as a Dependabot secret, and the ecosystem entry must name the registry (cvsmia). Never put the token in the file.
 - Dependabot's default limit is 5 when `open-pull-requests-limit` is missing; the template sets it explicitly so the file shows the rule.
 - Labels are optional. If a repository uses one, keep it the same across its ecosystems.
@@ -136,7 +137,7 @@ Checked 2026-12-28 (Oslo) by reading each file on the default branch. These file
 
 | Repository | Ecosystems and directory | Schedule | Limit | Grouping | Ignore rules |
 | --- | --- | --- | --- | --- | --- |
-| this repository | `github-actions` `/`, `npm` `/.github/actions/validate-workflows` | weekly | 10, 5 | none | none |
+| this repository | `github-actions` `/`, `npm` `/tools/workflow-validator` | weekly | 10, 5 | none | none |
 | cvsmia | `github-actions` `/`, `nuget` `/src` (private GitHub Packages feed via `registries`) | weekly | 5, 5 | none | none |
 | KaremoSuite | `nuget` `/` and `/src/Karemo/*`, `github-actions` `/` and `/.github/actions/setup-dotnet` | monthly | 5, 5 | minor and patch per ecosystem | `xunit.v3` and `xunit.runner.visualstudio` majors (issue #387); `Microsoft.EntityFrameworkCore*` majors (issue #463) |
 | ScreenshotKit | `github-actions` `/`, `nuget` `/` | monthly | default | one group per ecosystem, all updates (majors included) | none |
@@ -151,4 +152,4 @@ Differences from the template:
 - Extra `labels` or `reviewers`: this repository (`area:ci-cd`), cvsmia (`reviewers`), KaremoSuite (`reviewers` on `github-actions`, label `dependencies`).
 - ravnly's .NET and `dotnet/*` `ignore` comments give the reason (target framework, #235) but no issue that removes the rule; the template asks for one.
 - KaremoSuite and ravnly are closest to the template. KaremoSuite shows `directories:` for project subfolders and a composite action.
-- This repository's `npm` update jobs failed on every run visible in Actions (2026-09-25 to 2026-10-30); the cause is tracked in issue #84.
+- This repository's `npm` update jobs failed from 2026-09-25 until the package moved out of `.github/` (issue #84).

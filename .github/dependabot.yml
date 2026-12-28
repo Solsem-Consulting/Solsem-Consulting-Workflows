@@ -12,7 +12,8 @@ updates:
   - package-ecosystem: npm
     assignees:
       - "HarrySolsem"
-    directory: "/.github/actions/validate-workflows"
+    # Outside .github/: Dependabot npm PRs for files there were rejected (#84).
+    directory: "/tools/workflow-validator"
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

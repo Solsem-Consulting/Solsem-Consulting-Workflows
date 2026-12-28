@@ -3,5 +3,5 @@
 ################################################################################
 
 /.vs
-/.github/actions/validate-workflows/node_modules/
+/tools/workflow-validator/node_modules/
 /artifacts/

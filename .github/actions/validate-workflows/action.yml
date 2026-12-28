@@ -16,7 +16,8 @@ runs:
   steps:
     - name: Install validator dependencies
       shell: bash
-      run: npm ci --ignore-scripts --prefix "$GITHUB_ACTION_PATH"
+      # The npm package lives in tools/workflow-validator: Dependabot npm PRs for files under .github/ were rejected (#84).
+      run: npm ci --ignore-scripts --prefix "$GITHUB_ACTION_PATH/../../../tools/workflow-validator"
 
     - name: Install verified actionlint
       shell: bash
@@ -45,7 +46,7 @@ runs:
         PRODUCT: ${{ inputs.product }}
       run: |
         set -euo pipefail
-        node "$GITHUB_ACTION_PATH/src/validate-workflows.mjs" \
+        node "$GITHUB_ACTION_PATH/../../../tools/workflow-validator/src/validate-workflows.mjs" \
           --repository-root "$GITHUB_WORKSPACE" \
           --shared-root "$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)" \
           --product "$PRODUCT"
@@ -53,4 +54,4 @@ runs:
     - name: Run regression fixtures
       if: ${{ inputs.run-fixtures == 'true' }}
       shell: bash
-      run: npm test --prefix "$GITHUB_ACTION_PATH"
+      run: npm test --prefix "$GITHUB_ACTION_PATH/../../../tools/workflow-validator"
