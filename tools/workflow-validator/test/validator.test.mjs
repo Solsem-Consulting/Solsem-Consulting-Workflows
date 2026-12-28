@@ -10,9 +10,9 @@ import {
   validateEmbeddedShells,
 } from "../src/validate-workflows.mjs";
 
-const actionRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const sharedRoot = resolve(actionRoot, "../../..");
-const fixtures = resolve(actionRoot, "test", "fixtures");
+const validatorRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const sharedRoot = resolve(validatorRoot, "../..");
+const fixtures = resolve(validatorRoot, "test", "fixtures");
 
 test("representative Karemo caller matches shared contracts", () => {
   validateCallerFile(resolve(fixtures, "callers", "karemo.yml"), sharedRoot, sharedRoot);
