@@ -4,7 +4,7 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 ## Environment quirks
 
-- Solsem-Consulting-Ops is private: `raw.githubusercontent.com` returns 404 for its files, and cloud sessions here are scoped to this repository only. Work from the issue text instead; the coordinator can send the needed excerpt (it did for #56).
+- Solsem-Consulting-Ops is private: `raw.githubusercontent.com` returns 404 for its files. When a task needs one, `add_repo` (read), then `gh api repos/Solsem-Consulting/Solsem-Consulting-Ops/contents/<path> -H 'Accept: application/vnd.github.raw'` (worked for #91). Never change Ops.
 - Cloud sessions lack ShellCheck: `apt-get install -y shellcheck` before `tools/local-ci/workflow-validation.ps1`. actionlint, Syft and cosign are downloaded by the scripts.
 - PowerShell Gallery is blocked (403), so `Install-Module` fails. Pester 5 comes from nuget.org: download `https://api.nuget.org/v3-flatcontainer/pester/<v>/pester.<v>.nupkg`, unzip, and put the contents of its `tools/` folder in `~/.local/share/powershell/Modules/Pester/<v>/`. SecretManagement and SecretStore are not on nuget.org; tests stub `Get-Secret`, `Set-Secret` and `Get-SecretInfo`.
 - The Dependabot CLI cannot run in cloud sessions: its image check needs `tuf-repo-cdn.sigstore.dev`, which the proxy blocks (#84).
@@ -45,7 +45,6 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 - #68: Windows queue PC ran `tools/release-evidence-test.ps1` on 2b5b044e (#72): 22 ok, 0 FAIL (2026-12-17, cvsmia #567). Real `windows-latest` run is still cvsmia's next `release-publish` on the #72 merge pin.
 
-- #62: `windows-pc.md` not checked against Ops `docs/agenter.md` («Windows-PC»; private, unreadable here). The exact `Supersedes` line format is not spelled out in ClaudeQueue's README.
+- #62: `windows-pc.md` not checked against Ops `docs/agenter.md` («Windows-PC»; private). The exact `Supersedes` line format is not spelled out in ClaudeQueue's README.
 
-- Ops `docs/lokal-ci.md` says this repository's branch protection was not checked; it can be corrected in Ops (#54, Notes).
 - #56: PC queue allows `pwsh -File tools/*.ps1`; whether that covers `tools/local-ci/*.ps1` is not checked.

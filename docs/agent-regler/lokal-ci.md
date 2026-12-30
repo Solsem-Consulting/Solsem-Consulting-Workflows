@@ -2,7 +2,7 @@
 
 Topic file for [`docs/agent-regler.md`](../agent-regler.md).
 
-The job map (which scripts cover which workflows) is in [`docs/lokal-ci.md` in Solsem-Consulting-Ops](https://github.com/Solsem-Consulting/Solsem-Consulting-Ops/blob/main/docs/lokal-ci.md). It is not copied here.
+[`docs/lokal-ci.md` in Solsem-Consulting-Ops](https://github.com/Solsem-Consulting/Solsem-Consulting-Ops/blob/main/docs/lokal-ci.md) (private) holds the convention, how secrets are fetched and who runs what: agents run build, test, lint and validation; only the owner deploys, publishes, signs, deletes or runs scripts that use secrets. It has no list of workflows or scripts; read the scripts from `tools/local-ci/` in each repository.
 
 - When a workflow does not run on GitHub (it is disabled, Actions is off, or the minutes are used up), the agent runs the repository's scripts in `tools/local-ci/` instead: in the cloud session, or through the [Windows PC job queue](windows-pc.md) for what needs Windows.
 - Scripts and workflows are kept in step. When a workflow changes, the matching script changes in the same PR, and the other way round (`docs/lokal-ci.md`, section "Saker").
