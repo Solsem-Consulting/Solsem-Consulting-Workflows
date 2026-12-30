@@ -10,7 +10,7 @@ Dependabot is not a workflow, so the rule against automatic workflow triggers st
 - Assignee: `HarrySolsem`.
 - Minor and patch updates are grouped into one pull request per ecosystem. Majors are not in the group, so each major is its own pull request.
 - At most 5 open Dependabot pull requests per ecosystem (`open-pull-requests-limit: 5`).
-- No automatic merge: do not add a workflow, auto-merge setting or other automation that merges Dependabot pull requests. The owner merges.
+- No automatic merge: do not add a workflow, auto-merge setting or other automation that merges Dependabot pull requests. The owner merges, after the checks are green on the pull request's head commit ([`lokal-ci.md`](agent-regler/lokal-ci.md), "Dependabot PRs").
 - Ecosystems: `nuget`, `github-actions`, `npm`, `docker` and `docker-compose`, each only where the repository has it. Other ecosystems need their own reason and an owner decision.
 
 ## Template

@@ -14,7 +14,7 @@ Read a topic file only when the task needs it, using any supported read-only fil
 
 - `docs/agent-regler/annet-repo.md`: requesting an issue in another repository (`**Cross-repo issue request**`).
 - `docs/agent-regler/windows-pc.md`: the Windows PC job queue (`**Needs Windows PC**`, `**Windows PC result**`).
-- `docs/agent-regler/lokal-ci.md`: local CI when Actions cannot run, and merging without Actions.
+- `docs/agent-regler/lokal-ci.md`: local CI, and what a PR needs before merge, Dependabot PRs included.
 - `docs/agent-regler/skyokter.md`: limits in cloud sessions (branches, Windows, macOS).
 - `docs/agent-regler/hjelpebilder.md`: help pictures and PR screenshots.
 - `docs/agent-regler/koordinator.md`: how the coordinator wakes sessions and picks the model.
@@ -38,6 +38,7 @@ Read a topic file only when the task needs it, using any supported read-only fil
 - New branch from the latest `main` for every change; never commit directly to `main`. If the session was given a branch (`claude/…` or the coordinator's `outcome_branch`), use it.
 - Push and open a PR to the default branch with `HarrySolsem` as assignee. If PR activity subscriptions are supported, subscribe without asking and follow the PR until it is merged or closed.
 - In Claude Code use `subscribe_pr_activity` when available. On desktop, use the available PR-status and binding tools (`mcp__ccd_pr__get_status`, `mcp__ccd_pr__bind_pr`) where supported. If a subscription or desktop binding is unavailable, check the PR and its checks through read-only GitHub tools during the session and report the monitoring limitation. Keep auto-fix subject to the repository’s opt-in rules.
+- Before a PR is ready to merge, the repository's checks are green on its head commit. Where they did not run on GitHub, the agent runs `tools/local-ci/` and lists the scripts, the full SHA and the result under `## Verification` (`docs/agent-regler/lokal-ci.md`).
 - Never merge, approve, tag, release or publish packages. The owner does that.
 - Never rebase, amend or force-push a branch others work on. Bring in `main` with a merge commit.
 - Related issues: one branch, one PR. Security and licensing changes get their own PR.
@@ -116,7 +117,7 @@ The owner pre-approves branching from the latest default branch, pushing the req
 
 - A repository with packages (`nuget`, `npm`, `docker`) or GitHub Actions has `.github/dependabot.yml`, copied from [`docs/dependabot.md`](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/blob/main/docs/dependabot.md). Read the template and its exceptions there.
 - A new ecosystem is added to the file in the same PR as the first package of that kind.
-- Dependabot pull requests are never merged automatically. Every `ignore` rule has a reason and an issue link.
+- Dependabot pull requests are never merged automatically. They need the same green checks as other PRs, with the result in a comment on the PR (`docs/agent-regler/lokal-ci.md`). Every `ignore` rule has a reason and an issue link.
 
 ## Manual tests
 
