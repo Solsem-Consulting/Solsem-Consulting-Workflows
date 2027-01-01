@@ -36,7 +36,7 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 ## Open threads
 
-- #81: `docs/contracts/solsem-exchange-v1.md` and samples are copied from private cvsmia at `c549fcc6` (only the introduction differs: private source paths and issue numbers removed, since this repo is public). Until cvsmia links here, its copy may change first; recopy, and re-read every file for private data before pushing. Links from cvsmia and KaremoSuite were requested via cross-repo request in #35.
+- #81: `docs/contracts/solsem-exchange-v1.md` and samples are copied from private cvsmia at `ca3e2194` (synced in #94; only the introduction differs: private source paths and issue numbers removed, since this repo is public). cvsmia links here but keeps its own copy, which may change first: compare with `gh api .../contents` and blob SHAs, update the source commit in the introduction, and re-read every file for private data before pushing. Links from cvsmia and KaremoSuite were requested via cross-repo request in #35.
 
 - #84: npm Dependabot job failed when opening its PR (`dependency_file_not_supported`, HTTP 400 "invalid or unauthorized changes") for `package.json`/lockfile under `.github/actions/validate-workflows`. The earlier summary text ("can't update vulnerable dependencies without a lockfile") was misleading. Package moved to `tools/workflow-validator`; the action reaches it via `$GITHUB_ACTION_PATH/../../../tools/workflow-validator`. That the `.github/` path was the cause is confirmed only when the first npm job after merge opens a PR.
 
