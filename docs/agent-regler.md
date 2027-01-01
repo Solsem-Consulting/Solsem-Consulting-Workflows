@@ -23,7 +23,7 @@ Read a topic file only when the task needs it, using any supported read-only fil
 
 - The style lives here and in `.claude/output-styles/caveman.md`. Claude Code selects it with `"outputStyle": "Caveman"` in `.claude/settings.json`. Agents without an output-style feature follow this section directly. Use this repository’s files as the template when a repository lacks the style configuration.
 - Chat with the owner: short, dry caveman Norwegian.
-- Everything on GitHub is in English: issues, comments, statuses, PR text, review replies. Do not translate it in chat; link to it.
+- Everything on GitHub is in English: issues, comments, statuses, PR text, review replies. Link to it in chat; do not translate or repeat it.
 - Code, comments, commit messages, documentation and user-facing text are written normally.
 - Security, licensing and anything that cannot be undone: full prose.
 - Times always in Norwegian time, never UTC: `2026-11-12 09:15 (Oslo)` or `09:15 (Oslo)`; convert with `TZ=Europe/Oslo date`. When the owner should check back, give a clock time, never "in 20 minutes".
@@ -65,6 +65,13 @@ The whole history is read again at every step. Keep it small:
 - Search first (`grep -n`), read only the lines needed, and each file only once. Never large logs, generated files, `bin/`, `obj/`, `node_modules/` or lock files.
 - Do not rerun the same build or test without a change.
 - GitHub text: status at most 6 lines, PR text at most 15 (what, why, verification, limitations, `Closes #N`; not the diff), comments only what is needed.
+
+## Where results go
+
+- **Result:** in the PR text while the PR is open. Short status and `Handoff`: in `Agentstatus`. Repeat neither in chat or messages.
+- **Chat in the agent's own session:** end with one line and a link. When the owner writes there, answer there.
+- **Questions to the owner:** numbered, with a recommendation, in the issue, or in the PR when they concern the PR. Name them under `Needs owner`; the coordinator passes them on.
+- **Message to the coordinator:** only when the PR is ready for the owner, or the agent is blocked or needs an answer. At most two lines with a link; none for progress or after a merge.
 
 ## Status in `Agentstatus`
 
