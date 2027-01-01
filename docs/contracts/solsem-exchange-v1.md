@@ -3,8 +3,8 @@
 Two local desktop apps, CVSmia and Karemo, exchange files in a shared per-user folder. This document is the contract both follow. The owner
 agreed it on 2026-11-30 and 2026-12-01. This copy in `Solsem-Consulting-Workflows` is the shared reference; the product repositories are asked to link here.
 
-- Source: copied from cvsmia `docs/contracts/solsem-exchange-v1.md` and its samples at commit `c549fcc6784a5b9bdb2bfe0a0d0231d9a45fafc2`
-  (2026-12-23). Only this introduction differs; the rules and samples are unchanged.
+- Source: copied from cvsmia `docs/contracts/solsem-exchange-v1.md` and its samples at commit `ca3e2194eac6aa2814e3a2a615ed9890d1a1af4b`
+  (2027-01-01). Only this introduction differs; the rules and samples are unchanged.
 - Implementations: CVSmia and KaremoSuite each implement the contract in their own repository.
 - Sample messages: [`solsem.exchange-v1/`](solsem.exchange-v1/). CVSmia's tests read its copy; Karemo is asked to copy them for its own
   tests. Change a rule and its samples together, here and in the product repositories.
@@ -36,7 +36,8 @@ agreed it on 2026-11-30 and 2026-12-01. This copy in `Solsem-Consulting-Workflow
 
 ## Envelope
 
-UTF-8 JSON, camelCase names:
+UTF-8 JSON without a byte order mark (BOM), camelCase names. A message is written without a BOM, and a file that starts with one is refused as
+unreadable.
 
 | Field | Type | Rule |
 |---|---|---|
