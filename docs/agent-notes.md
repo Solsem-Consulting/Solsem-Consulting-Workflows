@@ -28,6 +28,7 @@ Lessons for agent sessions in this repository. Rules belong in `AGENTS.md` or `d
 
 ## Owner decisions
 
+- 2027-01-01: results are written in one place and agents report through the coordinator (owner in coordinator chat, [#93](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/93)). Rule: `docs/agent-regler.md`, "Where results go".
 - 2026-12-30: a local `tools/local-ci/` run is required before merge wherever the checks did not run on GitHub, for Dependabot PRs too (owner in coordinator session, [#89](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/89)). Replaces the decision of 2026-12-01 ([#54](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/54)).
 - 2026-12-08: `docs/agent-regler.md` and its topic files are written in English; file paths stay as they are (owner in session, [#59](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/59)).
 - 2026-12-18: PR screenshots are committed in the PR branch, never on a separate branch ([#75](https://github.com/Solsem-Consulting/Solsem-Consulting-Workflows/issues/75)); rule lives in `docs/agent-regler/hjelpebilder.md`.
